@@ -13,7 +13,7 @@ Ouvre `index.html` et cherche `const CONFIG` (tout en haut du script, vers la fi
 | Réglage | À faire |
 | --- | --- |
 | `ACCUEIL` | Déjà rempli : ton message à Léna, une ligne par page (5 pages). Le bouton « Suite » passe à la page suivante. Garde des pages courtes : 130 caractères au plus. |
-| `ENIGME1.question` | Déjà remplie : le quiz Disney. Chaque `\n` passe à la ligne à l'écran. |
+| `ENIGME1.question` | Déjà remplie : le quiz Disney. La 1re ligne est la phrase, chaque ligne suivante (après un `\n`) devient une ligne du tableau, sous la forme `Film : ce qu'il faut compter`. |
 | `ENIGME1.code` | Déjà rempli : `"6243"`. Exactement 4 chiffres, **entre guillemets** (`"0412"`, pas `0412`). |
 | `ENIGME1.indices` | Déjà remplis : 2 indices, le premier léger, le second presque la réponse. |
 | `WEB3FORMS_KEY` | Déjà remplie. Le message part vers l'adresse liée à cette clé sur web3forms.com. |
@@ -24,7 +24,7 @@ Rien n'est obligatoire : tout est rempli. Relis surtout `ACCUEIL`, c'est ton mes
 
 Le code `6243` vient du quiz de l'énigme 1 : 6 nains barbus (Simplet n'a pas de barbe), 2 crocodiles (Brutus et Néron), 4 Aristochats (Duchesse et ses 3 chatons), 3 enfants Russo (Alex, Justin, Max). Si tu changes la question, change le code et les 2 indices avec elle.
 
-Les phrases d'ouverture des écrans 2 à 5 sont dans le HTML, dans le `<p class="question">` de chaque écran, avant la consigne de jeu.
+Les phrases d'ouverture des écrans 2 à 5 sont dans le HTML, dans le `<p class="question">` de chaque écran. La consigne de jeu, en bleu, est dans le `<span class="consigne-jeu">` qui suit.
 
 Garde les apostrophes droites à l'intérieur des guillemets doubles : `"C'est parti"` fonctionne tel quel.
 
@@ -76,10 +76,10 @@ Le dossier `refs/` (planches de style) est listé dans `.gitignore` : il n'est p
 1. **Accueil** : ton message en 5 pages (« Suite »), puis « Lancer le décompte » : 3, 2, 1, et le chrono démarre. Une fois le message lu en entier, les parties suivantes rouvrent directement sur la dernière page.
 2. **La portière** : le quiz Disney donne un code à 4 chiffres (6243).
 3. **Le courant** : 5 objets numérotés, deux vont ensemble. Réponse : 37 (fusible 14 + boîtier à fusibles 23).
-4. **La destination** : 4 chiffres colorés cachés dans le cockpit (2027) et un mois (SEP ou OCT).
+4. **La destination** : 4 chiffres colorés cachés dans le cockpit (2027) et un mois (SEP ou OCT). Chaque objet touché ouvre une fenêtre avec un indice détourné (textes dans `OBJETS`, sous `3. LA DESTINATION`).
 5. **La séance et l'équipage** : une séance, un plan B, le prénom du copilote.
-6. **Le décollage** : 3 appuis d'affilée dans la zone verte.
-7. **La révélation** : la carte du spectacle, puis « Envoyer définitivement à Adrien ».
+6. **Le décollage** : 3 niveaux, un appui dans la zone verte par niveau, affichés par les pastilles 1, 2, 3. Niveau 1 : seule la barre jaune bouge. Niveau 2 : la zone verte bouge aussi. Niveau 3 : tout va plus vite. Un raté renvoie au niveau 1 : il faut 3 réussites d'affilée. Les vitesses sont dans `NIVEAUX`, sous `5. LE DÉCOLLAGE`.
+7. **La révélation** : l'affiche du spectacle en grand, qui arrive en tournoyant (intégrée dans `index.html`, aucune requête réseau), puis la carte de la séance juste en dessous, puis « Envoyer définitivement à Adrien ». Si l'envoi échoue, l'affiche disparaît pour que la capture d'écran montre tout le récapitulatif.
 
 Règles communes :
 
