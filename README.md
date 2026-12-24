@@ -1,4 +1,4 @@
-# Mission 2027
+# Mission Chronomobile
 
 Petit jeu d'évasion de 5 minutes, à ouvrir sur iPhone en scannant un QR code.
 Léna résout 4 énigmes, choisit sa séance, un plan B et son copilote, puis envoie son choix à Adrien.
@@ -6,23 +6,25 @@ Léna résout 4 énigmes, choisit sa séance, un plan B et son copilote, puis en
 Tout le jeu tient dans `index.html` : pas de framework, pas de dépendance, pas d'image ni de police externe.
 La seule requête réseau est l'envoi final.
 
-## 1. Ce qu'il faut remplir
+## 1. Les réglages
 
 Ouvre `index.html` et cherche `const CONFIG` (tout en haut du script, vers la fin du fichier).
 
 | Réglage | À faire |
 | --- | --- |
-| `ACCUEIL` | Tes 2 phrases pour Léna, affichées sur le premier écran. |
-| `ENIGME1.question` | La question sur un souvenir de journée ciné. Elle doit mener au code ci-dessous. |
-| `ENIGME1.code` | Déjà rempli : `"1615"`. Exactement 4 chiffres, **entre guillemets** (`"0412"`, pas `0412`). |
+| `ACCUEIL` | Déjà rempli : ton message à Léna, une ligne par page (5 pages). Le bouton « Suite » passe à la page suivante. Garde des pages courtes : 130 caractères au plus. |
+| `ENIGME1.question` | Déjà remplie : le quiz Disney. Chaque `\n` passe à la ligne à l'écran. |
+| `ENIGME1.code` | Déjà rempli : `"6243"`. Exactement 4 chiffres, **entre guillemets** (`"0412"`, pas `0412`). |
 | `ENIGME1.indices` | Déjà remplis : 2 indices, le premier léger, le second presque la réponse. |
 | `WEB3FORMS_KEY` | Déjà remplie. Le message part vers l'adresse liée à cette clé sur web3forms.com. |
 | `PENALITE_SECONDES` | 20 par défaut : secondes ajoutées au chrono à chaque erreur. |
 | `SESSIONS` | Les séances proposées, au format `"2027-09-25T15:00"`. Vérifie-les avant d'envoyer le jeu. |
 
-Le code `1615` et ses 2 indices vont avec une question du type : « Séance à 14 h 30, film de 1 h 45. À quelle heure on ressortait ? » (14 h 30 + 1 h 45 = 16 h 15). Si tu préfères une autre question, change le code et les 2 indices avec elle.
+Rien n'est obligatoire : tout est rempli. Relis surtout `ACCUEIL`, c'est ton message.
 
-Les textes des énigmes 2, 3 et 4 sont déjà écrits. Si tu veux les retoucher, ils sont dans le script, sous les titres `2. LE COURANT`, `3. LA DESTINATION` et `5. LE DÉCOLLAGE`.
+Le code `6243` vient du quiz de l'énigme 1 : 6 nains barbus (Simplet n'a pas de barbe), 2 crocodiles (Brutus et Néron), 4 Aristochats (Duchesse et ses 3 chatons), 3 enfants Russo (Alex, Justin, Max). Si tu changes la question, change le code et les 2 indices avec elle.
+
+Les phrases d'ouverture des écrans 2 à 5 sont dans le HTML, dans le `<p class="question">` de chaque écran, avant la consigne de jeu.
 
 Garde les apostrophes droites à l'intérieur des guillemets doubles : `"C'est parti"` fonctionne tel quel.
 
@@ -41,7 +43,7 @@ Pour tester sur ton téléphone (même Wi-Fi) : `http://ADRESSE-IP-DE-TON-ORDI:8
 
 | Adresse | Effet |
 | --- | --- |
-| `?test=1` | Mode test : l'envoi est simulé (aucun appel réseau), un bouton « Passer l'énigme » apparaît, et le message qui serait envoyé s'affiche à la fin. Un bandeau jaune rappelle aussi ce qu'il reste à remplir dans `CONFIG`. Cette partie est rangée à part : elle ne touche pas à la vraie. |
+| `?test=1` | Mode test : l'envoi est simulé (aucun appel réseau), un bouton « Passer l'énigme » apparaît, et le message qui serait envoyé s'affiche à la fin. Un bandeau jaune signale aussi un texte « À REMPLIR » ou un code mal formé dans `CONFIG`. Cette partie est rangée à part : elle ne touche pas à la vraie. |
 | `?reset=1` | Efface la sauvegarde (y compris « déjà envoyé ») et recharge la page sans paramètre. |
 
 Exemples : <http://localhost:8000/?test=1> et <http://localhost:8000/?reset=1>.
@@ -71,8 +73,8 @@ Le dossier `refs/` (planches de style) est listé dans `.gitignore` : il n'est p
 
 ## 4. Ce que fait le jeu
 
-1. **Accueil** : ton message, « Monter à bord ». Le chrono démarre.
-2. **La portière** : ta question, un code à 4 chiffres.
+1. **Accueil** : ton message en 5 pages (« Suite »), puis « Lancer le décompte » : 3, 2, 1, et le chrono démarre. Une fois le message lu en entier, les parties suivantes rouvrent directement sur la dernière page.
+2. **La portière** : le quiz Disney donne un code à 4 chiffres (6243).
 3. **Le courant** : 5 objets numérotés, deux vont ensemble. Réponse : 37 (fusible 14 + boîtier à fusibles 23).
 4. **La destination** : 4 chiffres colorés cachés dans le cockpit (2027) et un mois (SEP ou OCT).
 5. **La séance et l'équipage** : une séance, un plan B, le prénom du copilote.

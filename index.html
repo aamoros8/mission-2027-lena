@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0A1230">
 <meta name="format-detection" content="telephone=no">
-<title>Mission 2027</title>
+<title>Mission Chronomobile</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230A1230'/%3E%3Cpath d='M19 4 11 17h5l-3 11 9-14h-5z' fill='%23FFD23F'/%3E%3C/svg%3E">
 <style>
 /* ---------- Base ---------- */
@@ -322,7 +322,34 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
   text-shadow: 0 0 12px rgba(255, 106, 26, .75);
   line-height: 1;
 }
-.accueil-texte { font-size: 16px; line-height: 1.4; font-weight: bold; color: var(--jaune); overflow-wrap: anywhere; }
+/* Le message d'Adrien : un petit écran de radio, une page à la fois. */
+.radio {
+  flex: none;
+  position: relative;
+  width: 100%;
+  padding: 8px 12px 10px;
+  border: 2px solid var(--acier);
+  border-radius: 10px;
+  background: rgba(7, 7, 32, .9);
+  text-align: left;
+}
+.radio-entete { display: flex; align-items: center; gap: 7px; margin-bottom: 5px; font-size: 11px; font-weight: bold; letter-spacing: 1.5px; color: var(--bleu); }
+.radio-voyant { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 6px var(--orange); animation: vacille .6s infinite alternate; }
+/* Toutes les pages sont empilées : la boîte garde la hauteur de la plus longue. */
+.radio-pages { display: grid; }
+.radio-pages p { grid-area: 1 / 1; visibility: hidden; font-size: 15px; line-height: 1.4; font-weight: bold; color: var(--jaune); overflow-wrap: anywhere; }
+.radio-pages p.actif { visibility: visible; }
+.radio-pages .reste { visibility: hidden; }   /* le texte pas encore tapé garde sa place */
+.radio.compte .radio-pages p { visibility: hidden; }
+.radio-decompte { position: absolute; inset: 24px 0 0 0; display: flex; align-items: center; justify-content: center; font-size: 60px; color: var(--vert); }
+.radio-decompte.bat { animation: battement .3s ease-out; }
+@keyframes battement { from { transform: scale(1.5); opacity: .3; } to { transform: scale(1); opacity: 1; } }
+/* Pendant le décompte, la turbine monte en régime. */
+#ecran-accueil.c3 .flamme { transform: scale(.72); }
+#ecran-accueil.c2 .flamme { transform: scale(.9); }
+#ecran-accueil.c1 .flamme { transform: scale(1.1); }
+#ecran-accueil.c3 .trainee.t1, #ecran-accueil.c2 .trainee.t1, #ecran-accueil.c2 .trainee.t2,
+#ecran-accueil.c1 .trainee { opacity: .9; }
 .voiture-boite { flex: 1 1 0; min-height: 0; width: 100%; position: relative; }
 .voiture-boite .chrono-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .chrono-svg .trainee { opacity: 0; transition: opacity .3s; }
@@ -693,6 +720,11 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
 .c-jaune  { --c: #FFD23F; --cf: rgba(255, 210, 63, .12); }
 .c-vert   { --c: #8BE04E; --cf: rgba(139, 224, 78, .12); }
 
+/* Hauteur moyenne (iPhone avec les barres de Safari) : afficheurs un peu plus bas, pour laisser respirer l'illustration. */
+@media (max-height: 700px) {
+  .case { height: 58px; font-size: 40px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .d-eclair { opacity: .5; }
@@ -720,6 +752,9 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
 .m-aff { font-size: 32px; }
 .molette.mois .m-aff { font-size: 24px; }
 .panneau .message { margin-bottom: 6px; }
+.radio { padding: 6px 10px 8px; }
+.radio-pages p { font-size: 14px; line-height: 1.35; }
+.radio-decompte { font-size: 48px; }
 .btn { min-height: 48px; }
 .btn.petit { min-height: 44px; }
 .statut { min-height: 40px; margin-bottom: 8px; }
@@ -849,15 +884,19 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
   <section class="ecran" id="ecran-accueil" aria-labelledby="t-accueil">
     <div class="scene ciel" data-eclair="droite">
       <div class="scene-contenu">
-        <h1 class="titre-jeu" id="t-accueil">MISSION 2027</h1>
-        <p class="accueil-texte" id="accueil-texte"></p>
+        <h1 class="titre-jeu" id="t-accueil">MISSION CHRONOMOBILE</h1>
+        <div class="radio" id="radio">
+          <p class="radio-entete"><span class="radio-voyant" aria-hidden="true"></span><span id="radio-titre">TRANSMISSION</span></p>
+          <div class="radio-pages" id="radio-pages"></div>
+          <div class="radio-decompte led" id="radio-decompte" hidden></div>
+        </div>
         <div class="voiture-boite" data-chrono></div>
       </div>
     </div>
     <div class="panneau">
       <p class="a-remplir" id="a-remplir" hidden></p>
-      <p class="consigne discret">4 énigmes. 5 minutes. Le pop-corn n'est pas fourni.</p>
-      <button class="btn c-vert" id="btn-demarrer" type="button">Monter à bord</button>
+      <p class="consigne discret">Le chrono démarre à la fin du décompte.</p>
+      <button class="btn c-vert" id="btn-demarrer" type="button">Suite</button>
     </div>
   </section>
 
@@ -903,7 +942,7 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
       <div class="scene-contenu">
         <p class="etape">ÉNIGME 2/4</p>
         <h2 class="titre" id="t-e2">LE COURANT</h2>
-        <p class="question">Deux objets vont ensemble. Additionne leurs numéros.</p>
+        <p class="question">Portière ouverte ! Mais les plombs ont sauté. Fouille le cockpit pour remettre le courant.<br>Deux objets vont ensemble. Additionne leurs numéros.</p>
         <div class="illus-boite">
           <svg id="e2-objets" viewBox="0 0 390 150" role="group" aria-label="Cinq objets dans le cockpit éteint">
             <g id="e2-plafonnier">
@@ -988,7 +1027,7 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
       <div class="scene-contenu">
         <p class="etape">ÉNIGME 3/4</p>
         <h2 class="titre" id="t-e3">LA DESTINATION</h2>
-        <p class="question">Quelle année ? Quel mois ? Fouille le cockpit.</p>
+        <p class="question">Le courant est revenu. La Chronomobile connaît ta destination. Elle l'a cachée dans le cockpit.<br>Quelle année ? Quel mois ? Fouille le cockpit.</p>
         <div class="illus-boite">
           <svg id="e3-cockpit" viewBox="0 50 390 278" role="group" aria-label="Le cockpit allumé">
             <path d="M24 86 Q195 60 366 86 L350 132 L40 132 Z" fill="#14245A" stroke="#9AA3AD" stroke-width="3"/>
@@ -1063,7 +1102,7 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
       <div class="scene-contenu defile" id="eq-liste">
         <p class="etape">ÉQUIPAGE</p>
         <h2 class="titre" id="t-eq">SÉANCE ET ÉQUIPAGE</h2>
-        <p class="question">Touche ta séance préférée, puis un plan B.</p>
+        <p class="question">Destination trouvée ! Choisis ta séance et un plan B. Il y a deux sièges : qui vient avec toi ?<br>Touche ta séance préférée, puis un plan B.</p>
         <div id="eq-semaines" style="width:100%"></div>
       </div>
       <p class="suite" id="eq-suite" aria-hidden="true">▼ D'autres séances plus bas</p>
@@ -1088,7 +1127,7 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
       <div class="scene-contenu">
         <p class="etape">ÉNIGME 4/4</p>
         <h2 class="titre" id="t-dec">LE DÉCOLLAGE</h2>
-        <p class="question">3 poussées d'affilée, pile dans le vert. Un raté, et on repart de zéro.</p>
+        <p class="question">Tout le monde est à bord. Il faut pile la bonne dose d'énergie. Vise le vert, trois fois.<br>3 poussées d'affilée, pile dans le vert. Un raté, et on repart de zéro.</p>
         <div class="voiture-boite" data-chrono></div>
         <p class="message" id="dec-msg" role="status" aria-live="polite"></p>
       </div>
@@ -1117,7 +1156,7 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
     <div class="scene arrivee" id="rev-carte" hidden>
       <svg class="d-etoiles" id="rev-etoiles" viewBox="0 0 390 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"></svg>
       <div class="scene-contenu defile">
-        <h2 class="arrive-titre" id="t-rev">BIENVENUE EN 2027</h2>
+        <h2 class="arrive-titre" id="t-rev">Tu es à l'heure. Voilà ce qu'on joue ce jour-là.</h2>
         <div class="carte">
           <p class="carte-titre">DESTINATION VERROUILLÉE</p>
           <p class="carte-spectacle">« Retour vers le Futur, le spectacle musical »</p>
@@ -1161,15 +1200,26 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
    ========================================================== */
 const CONFIG = {
   WEB3FORMS_KEY: "834dd953-b359-4412-8ebc-45f87d5c7033",
-  ACCUEIL: "À REMPLIR : 2 phrases d'Adrien pour Léna",
+  // Message d'Adrien à l'accueil : une ligne par page, le bouton « Suite » passe à la suivante.
+  // Pages courtes (130 caractères au plus) pour tenir sur un petit iPhone.
+  ACCUEIL: [
+    "Joyeux Noël Léna !",
+    "Quelque part dans le futur, un spectacle t'attend. Lequel ? Quand ? Surprise.",
+    "Une seule machine peut t'y conduire : la Chronomobile. Moi, j'ai juste aidé en la bricolant un peu.",
+    "À toi de débloquer ses éléments, un par un, pour rejoindre ce merveilleux moment.",
+    "Prête, pilote ?"
+  ],
   ENIGME1: {
-    question: "À REMPLIR : question sur un souvenir de journée ciné",
-    // Le code et les indices vont avec une question du type :
-    // « Séance à 14 h 30, film de 1 h 45. À quelle heure on ressortait ? »
-    code: "1615", // réponse à 4 chiffres : 14 h 30 + 1 h 45 = 16 h 15
+    // Chaque \n passe à la ligne à l'écran.
+    question: "La Chronomobile ne s'ouvre qu'aux vrais fans de Disney. Compte bien :\n" +
+      "Blanche-Neige : les nains barbus\n" +
+      "Bernard et Bianca : les crocodiles de Médusa\n" +
+      "Les Aristochats : Duchesse et ses chatons\n" +
+      "Les Sorciers de Waverly Place : les enfants Russo",
+    code: "6243", // 4 chiffres, entre guillemets
     indices: [
-      "Pas besoin de mémoire, juste d'une addition : l'heure de la séance plus la durée du film.",
-      "14 h 30 + 1 h 45, ça fait 16 h 15. Tape 1615."
+      "Chaque ligne donne un chiffre. Garde l'ordre. Et regarde bien le menton de Simplet.",
+      "Les crocodiles s'appellent Brutus et Néron. Duchesse compte aussi. Chez les Russo : Alex, Justin et Max."
     ]
   },
   PENALITE_SECONDES: 20,
@@ -1356,6 +1406,7 @@ const CONFIG = {
   etat.envoye = false;       // envoi réussi : définitif
   etat.recap = null;         // ce qui a été envoyé
   etat.plaisir = false;      // partie rejouée après l'envoi
+  etat.intro = false;        // le message d'accueil a déjà été lu en entier
 
   function lireSauvegarde() {
     var brut = null, s = null;
@@ -1387,6 +1438,7 @@ const CONFIG = {
     etat.echec = s.echec === true;
     etat.son = s.son === true;
     etat.plaisir = s.plaisir === true;
+    etat.intro = s.intro === true;
     if (s.envoye === true && s.recap && typeof s.recap === 'object') {
       etat.envoye = true;
       etat.recap = {
@@ -1716,22 +1768,88 @@ const CONFIG = {
   /* ==========================================================
      0. ACCUEIL
      ========================================================== */
-  ECRANS.accueil = {
-    entrer: function () {
-      $('#accueil-texte').textContent = CONFIG.ACCUEIL;
-      // Rappel pour Adrien, visible seulement en mode test.
-      var manque = [CONFIG.ACCUEIL, CONFIG.ENIGME1.question].concat(CONFIG.ENIGME1.indices)
-        .some(function (t) { return /^À REMPLIR/.test(String(t)); });
-      var codeOk = /^\d{4}$/.test(String(CONFIG.ENIGME1.code));
-      var note = $('#a-remplir');
-      note.hidden = !(TEST && (manque || !codeOk));
-      note.textContent = codeOk ? 'CONFIG : il reste des textes « À REMPLIR ».' : 'CONFIG : ENIGME1.code doit faire 4 chiffres, entre guillemets.';
+  ECRANS.accueil = (function () {
+    var PAGES = [].concat(CONFIG.ACCUEIL).map(String).filter(function (p) { return p.trim(); });
+    if (!PAGES.length) PAGES = ['Prête ?'];
+    var ecranEl = $('#ecran-accueil'), radio = $('#radio'), titre = $('#radio-titre');
+    var decompte = $('#radio-decompte'), btn = $('#btn-demarrer');
+    var page = 0, minuterie = null, enCompte = false;
+    // Chaque page : le texte déjà tapé, puis le reste, invisible mais en place.
+    var paras = PAGES.map(function (texte) {
+      var p = creer('p');
+      p.appendChild(creer('span', 'vu', ''));
+      p.appendChild(creer('span', 'reste', texte));
+      $('#radio-pages').appendChild(p);
+      return p;
+    });
+    function arreter() { clearTimeout(minuterie); minuterie = null; }
+    function ranger() {
+      arreter();
+      enCompte = false;
+      btn.disabled = false;
+      decompte.hidden = true;
+      radio.classList.remove('compte');
+      ecranEl.classList.remove('c1', 'c2', 'c3');
     }
-  };
-  $('#btn-demarrer').addEventListener('click', function () {
-    son.ok();
-    aller('e1');   // le chrono démarre ici
-  });
+    function montrer(i) {
+      arreter();
+      page = i;
+      paras.forEach(function (p, k) { p.classList.toggle('actif', k === i); });
+      titre.textContent = 'TRANSMISSION ' + (i + 1) + '/' + PAGES.length;
+      btn.textContent = i < PAGES.length - 1 ? 'Suite' : 'Lancer le décompte';
+      var texte = PAGES[i], n = MOUVEMENT_REDUIT ? texte.length : 0;
+      (function taper() {
+        paras[i].firstChild.textContent = texte.slice(0, n);
+        paras[i].lastChild.textContent = texte.slice(n);
+        if (n >= texte.length) { minuterie = null; return; }
+        n++;
+        minuterie = setTimeout(taper, 16);
+      })();
+    }
+    // 3, 2, 1 : le chrono ne démarre qu'à l'arrivée sur l'énigme 1.
+    function lancer() {
+      if (enCompte) return;
+      arreter();
+      enCompte = true;
+      btn.disabled = true;
+      radio.classList.add('compte');
+      decompte.hidden = false;
+      titre.textContent = 'DÉPART DANS';
+      var n = 3;
+      (function tic() {
+        if (etat.ecran !== 'accueil') return;
+        if (n === 0) { etat.intro = true; son.ok(); aller('e1'); return; }
+        afficher(decompte, n);
+        decompte.classList.remove('bat');
+        void decompte.offsetWidth;   // relance l'animation
+        decompte.classList.add('bat');
+        ecranEl.classList.remove('c1', 'c2', 'c3');
+        ecranEl.classList.add('c' + n);
+        son.touche();
+        n--;
+        minuterie = setTimeout(tic, 800);
+      })();
+    }
+    btn.addEventListener('click', function () {
+      if (page < PAGES.length - 1) { son.clic(); montrer(page + 1); }
+      else lancer();
+    });
+    return {
+      entrer: function () {
+        ranger();
+        // Message déjà lu une fois : on rouvre directement sur l'ordre de mission.
+        montrer(etat.intro ? PAGES.length - 1 : 0);
+        // Rappel pour Adrien, visible seulement en mode test.
+        var manque = PAGES.concat(CONFIG.ENIGME1.question, CONFIG.ENIGME1.indices)
+          .some(function (x) { return /^À REMPLIR/.test(String(x)); });
+        var codeOk = /^\d{4}$/.test(String(CONFIG.ENIGME1.code));
+        var note = $('#a-remplir');
+        note.hidden = !(TEST && (manque || !codeOk));
+        note.textContent = codeOk ? 'CONFIG : il reste des textes « À REMPLIR ».' : 'CONFIG : ENIGME1.code doit faire 4 chiffres, entre guillemets.';
+      },
+      sortir: ranger
+    };
+  })();
 
   /* ==========================================================
      1. LA PORTIÈRE (énigme 1)
@@ -1784,7 +1902,12 @@ const CONFIG = {
         resolu = false;
         porte.classList.remove('ouverte');
         voyant('#FF6A1A', 'VERROUILLÉE');
-        $('#e1-question').textContent = CONFIG.ENIGME1.question;
+        var q = $('#e1-question');
+        vider(q);
+        String(CONFIG.ENIGME1.question).split('\n').forEach(function (ligne, i) {
+          if (i) q.appendChild(document.createElement('br'));
+          q.appendChild(document.createTextNode(ligne));
+        });
         pave.remettre();
         message(msg, '');
       },
