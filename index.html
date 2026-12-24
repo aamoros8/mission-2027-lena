@@ -115,6 +115,25 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
 .btn + .btn { margin-top: 10px; }
 .btn.petit { min-height: 44px; font-size: 14px; }
 
+/* ---------- Chiffres à 7 segments, comme sur les premières horloges digitales ----------
+   Segments éteints visibles en fantôme, segments allumés de la couleur du texte. */
+.seg7 {
+  flex: none;
+  display: block;
+  height: 1em;
+  width: .55em;
+  overflow: visible;
+  transform: skewX(-5deg);
+  filter: drop-shadow(0 0 3px);
+}
+.seg7.deux-points { width: .2em; }
+.seg7 rect { fill: currentColor; }
+.seg7 polygon, .sg polygon { fill: currentColor; opacity: .11; }
+.seg7 polygon.on, .sg polygon.on { opacity: 1; }
+.sg.net polygon { opacity: 0; }        /* chiffre imprimé ou caché : pas de segments fantômes */
+.sg.net polygon.on { opacity: 1; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.sg polygon.on { stroke: currentColor; stroke-width: .8; stroke-linejoin: round; }
+
 /* ---------- Afficheurs LED : léger scintillement ---------- */
 .led { animation: scintille 4.3s infinite; }
 @keyframes scintille {
@@ -141,10 +160,12 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
   border-radius: 6px;
   background: var(--noir);
   color: var(--jaune);
-  font-size: 24px;
-  font-weight: bold;
-  text-align: center;
-  text-shadow: 0 0 8px rgba(255, 210, 63, .7);
+  font-size: 26px;   /* hauteur des chiffres à segments */
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
 }
 .hud-penalite {
   color: var(--orange);
@@ -303,8 +324,12 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
 }
 .accueil-texte { font-size: 16px; line-height: 1.4; font-weight: bold; color: var(--jaune); overflow-wrap: anywhere; }
 .voiture-boite { flex: 1 1 0; min-height: 0; width: 100%; position: relative; }
-.voiture-boite .chrono-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.voiture-boite .chrono-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .chrono-svg .trainee { opacity: 0; transition: opacity .3s; }
+/* Turbine au ralenti : petite flamme qui vacille. Elle grandit à chaque poussée. */
+.chrono-svg .flamme { transform-box: fill-box; transform-origin: 100% 50%; transform: scale(.5); transition: transform .3s; animation: vacille .24s infinite alternate; }
+.chrono-svg .braise { opacity: .85; animation: vacille .31s infinite alternate; }
+@keyframes vacille { from { opacity: .72; } to { opacity: 1; } }
 .a-remplir { font-size: 12px; font-weight: bold; color: var(--nuit); background: var(--jaune); border-radius: 6px; padding: 4px 8px; margin-bottom: 10px; text-align: center; }
 
 /* ---------- Afficheurs à chiffres et clavier ---------- */
@@ -316,24 +341,16 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
   border-radius: 10px;
   background: #070720;
   color: var(--jaune);
-  font-size: 40px;
-  font-weight: bold;
-  line-height: 61px;
-  text-shadow: 0 0 8px rgba(255, 210, 63, .7);
+  font-size: 44px;   /* hauteur du chiffre à segments */
+  display: flex;
+  align-items: center;
+  justify-content: center;
   position: relative;
-  transition: border-color .15s;
-}
-.case:empty::after {
-  content: "";
-  position: absolute;
-  left: 14px; right: 14px; bottom: 12px;
-  height: 4px;
-  background: var(--jaune);
-  opacity: .6;
+  transition: border-color .15s, color .15s;
 }
 .afficheurs.secoue { animation: secoue .3s; }
 .afficheurs.secoue .case { border-color: var(--orange); }
-.afficheurs.gagne .case { border-color: var(--vert); color: var(--vert); text-shadow: 0 0 8px rgba(139, 224, 78, .8); }
+.afficheurs.gagne .case { border-color: var(--vert); color: var(--vert); }
 @keyframes secoue {
   0%, 100% { transform: translateX(0); }
   20% { transform: translateX(-8px); } 40% { transform: translateX(8px); }
@@ -359,8 +376,8 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
 .objet2 { cursor: pointer; }
 .objet2 .dessin { opacity: .26; transition: opacity .2s; }
 .objet2.vu .dessin, .scene.cockpit:not(.eteint) .objet2 .dessin { opacity: 1; }
-.objet2 .num { fill: #7C7CB0; transition: fill .2s; }
-.objet2.vu .num { fill: #FFD23F; }
+.objet2 .num { color: #7C7CB0; transition: color .2s; }
+.objet2.vu .num { color: #FFD23F; }
 .objet2 .plaque { stroke: #4A4A7A; transition: stroke .2s; }
 .objet2.vu .plaque { stroke: #FFD23F; }
 #e2-plafonnier { opacity: 0; transition: opacity .3s; }
@@ -457,6 +474,7 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
 .recap div { display: flex; gap: 8px; padding: 3px 0; text-align: left; }
 .recap dt { flex: none; width: 92px; color: var(--acier); font-weight: bold; }
 .recap dd { flex: 1; min-width: 0; font-weight: bold; overflow-wrap: anywhere; }
+.recap dd.temps { display: flex; align-items: center; gap: 2px; font-size: 20px; color: var(--jaune); }
 .recap .v1 { color: var(--orange); }
 .recap .v2 { color: var(--bleu); }
 .panneau .recap { margin-bottom: 8px; }
@@ -539,11 +557,15 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
 #ecran-decollage.p1 .chrono-svg { transform: translateY(-4px); }
 #ecran-decollage.p2 .chrono-svg { transform: translateY(-9px); }
 #ecran-decollage.p3 .chrono-svg { transform: translateY(-14px); }
+#ecran-decollage.p1 .flamme { transform: scale(.72); }
+#ecran-decollage.p2 .flamme { transform: scale(.9); }
+#ecran-decollage.p3 .flamme { transform: scale(1.1); }
 #ecran-decollage.p1 .trainee.t1, #ecran-decollage.p2 .trainee.t1, #ecran-decollage.p2 .trainee.t2,
 #ecran-decollage.p3 .trainee { opacity: .9; }
 
 /* ---------- Écran 6 : la révélation ---------- */
 #rev-anim .trainee { opacity: .9; }
+#rev-anim .flamme { transform: scale(1.2); }
 #rev-anim .chrono-svg { transform: translateY(-14px); }
 #rev-anim.go .chrono-svg { animation: depart 2.6s cubic-bezier(.55, 0, .9, .35) forwards; }
 @keyframes depart {
@@ -686,8 +708,7 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
 .panneau { padding-top: 12px; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
 .consigne { margin-bottom: 6px; }
 /* Afficheurs réduits, clavier sur 2 rangées (1 2 3 4 5 EFF / 6 7 8 9 0 OK). */
-.case { width: 44px; height: 50px; font-size: 32px; line-height: 45px; }
-.case:empty::after { left: 11px; right: 11px; bottom: 8px; }
+.case { width: 44px; height: 50px; font-size: 34px; }
 .clavier { grid-template-columns: repeat(6, 1fr); max-width: none; gap: 8px; }
 .clavier .btn { height: 50px; font-size: 20px; }
 .clavier .btn.mot { font-size: 14px; }
@@ -754,28 +775,52 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
 
 <!-- La Chronomobile, clonée là où il y a un attribut data-chrono -->
 <template id="tpl-chrono">
-  <svg class="chrono-svg" viewBox="-40 136 790 240" aria-hidden="true" focusable="false">
+  <svg class="chrono-svg" viewBox="5 90 760 290" aria-hidden="true" focusable="false">
     <ellipse cx="410" cy="362" rx="300" ry="10" fill="#FF6A1A" opacity=".25" filter="url(#glow)"/>
-    <line class="trainee t1" x1="10" y1="250" x2="100" y2="250" stroke="#29B6FF" stroke-width="4" stroke-linecap="round" stroke-dasharray="26 12"/>
-    <line class="trainee t2" x1="-30" y1="272" x2="100" y2="272" stroke="#FF6A1A" stroke-width="4" stroke-linecap="round" stroke-dasharray="26 12"/>
-    <line class="trainee t3" x1="30" y1="294" x2="100" y2="294" stroke="#FFD23F" stroke-width="4" stroke-linecap="round" stroke-dasharray="26 12"/>
-    <path d="M130 310 L130 272 Q134 236 190 232 L610 232 Q688 236 700 282 L700 310 Z" fill="#16306E" stroke="#F4EBD0" stroke-width="3"/>
-    <path d="M250 232 Q268 148 400 148 Q522 148 560 232 Z" fill="#29B6FF" fill-opacity=".18" stroke="#29B6FF" stroke-width="3" filter="url(#soft)"/>
-    <line x1="400" y1="150" x2="400" y2="232" stroke="#29B6FF" stroke-width="2" opacity=".6"/>
-    <line x1="150" y1="258" x2="682" y2="258" stroke="#FF6A1A" stroke-width="3"/>
-    <circle cx="420" cy="284" r="19" fill="#0A1230" stroke="#8BE04E" stroke-width="2.5" filter="url(#soft)"/>
-    <line x1="420" y1="284" x2="420" y2="271" stroke="#8BE04E" stroke-width="2.5" stroke-linecap="round"/>
-    <line x1="420" y1="284" x2="430" y2="289" stroke="#8BE04E" stroke-width="2.5" stroke-linecap="round"/>
-    <line x1="600" y1="232" x2="620" y2="176" stroke="#FFD23F" stroke-width="3"/>
-    <ellipse cx="620" cy="166" rx="34" ry="10" fill="none" stroke="#FFD23F" stroke-width="4" filter="url(#glow)"/>
-    <ellipse cx="697" cy="276" rx="7" ry="13" fill="#FFD23F" filter="url(#glow)"/>
-    <rect x="132" y="268" width="8" height="26" rx="3" fill="#FF6A1A" filter="url(#glow)"/>
-    <circle cx="230" cy="312" r="44" fill="#0A0C12" stroke="#9AA3AD" stroke-width="4"/>
-    <circle cx="230" cy="312" r="22" fill="#9AA3AD" opacity=".85"/>
-    <circle cx="230" cy="312" r="6" fill="#0A0C12"/>
-    <circle cx="590" cy="312" r="44" fill="#0A0C12" stroke="#9AA3AD" stroke-width="4"/>
-    <circle cx="590" cy="312" r="22" fill="#9AA3AD" opacity=".85"/>
-    <circle cx="590" cy="312" r="6" fill="#0A0C12"/>
+    <line class="trainee t1" x1="-4" y1="250" x2="30" y2="250" stroke="#29B6FF" stroke-width="4" stroke-linecap="round" stroke-dasharray="20 10"/>
+    <line class="trainee t2" x1="-28" y1="274" x2="30" y2="274" stroke="#FF6A1A" stroke-width="4" stroke-linecap="round" stroke-dasharray="20 10"/>
+    <line class="trainee t3" x1="2" y1="298" x2="30" y2="298" stroke="#FFD23F" stroke-width="4" stroke-linecap="round" stroke-dasharray="20 10"/>
+    <!-- Turbine arrière et sa flamme -->
+    <g class="flamme">
+      <polygon points="108,252 44,274 108,296" fill="#FF6A1A" filter="url(#soft)"/>
+      <polygon points="108,262 72,274 108,286" fill="#FFD23F"/>
+    </g>
+    <polygon points="150,258 108,244 108,304 150,292" fill="#9AA3AD" stroke="#F4EBD0" stroke-width="2" stroke-linejoin="round"/>
+    <line x1="128" y1="251" x2="128" y2="298" stroke="#3B4454" stroke-width="3"/>
+    <!-- Deux pots d'échappement cubiques, sous la turbine -->
+    <path d="M112 314 H150" stroke="#9AA3AD" stroke-width="7"/>
+    <g stroke="#F4EBD0" stroke-width="2" stroke-linejoin="round">
+      <polygon points="80,296 112,296 102,289 70,289" fill="#9AA3AD"/>
+      <rect x="80" y="296" width="32" height="32" fill="#3B4454"/>
+      <polygon points="80,296 70,289 70,321 80,328" fill="#05070F"/>
+      <polygon points="116,298 148,298 138,291 106,291" fill="#9AA3AD"/>
+      <rect x="116" y="298" width="32" height="32" fill="#3B4454"/>
+      <polygon points="116,298 106,291 106,323 116,330" fill="#05070F"/>
+    </g>
+    <polygon class="braise" points="77,301 73,298 73,316 77,319" fill="#FF6A1A"/>
+    <polygon class="braise" points="113,303 109,300 109,318 113,321" fill="#FF6A1A"/>
+    <!-- Module de toit et son tuyau -->
+    <path d="M228 149 H190 V252" fill="none" stroke="#9AA3AD" stroke-width="5"/>
+    <rect x="228" y="140" width="96" height="18" rx="3" fill="#9AA3AD"/>
+    <rect x="244" y="140" width="6" height="18" fill="#FF6A1A"/>
+    <rect x="302" y="140" width="6" height="18" fill="#FF6A1A"/>
+    <!-- Carrosserie anguleuse -->
+    <polygon points="150,310 150,250 190,232 640,232 700,262 700,310" fill="#16306E" stroke="#F4EBD0" stroke-width="4" stroke-linejoin="round"/>
+    <polygon points="205,232 215,160 500,160 565,232" fill="#29B6FF" fill-opacity=".2" stroke="#29B6FF" stroke-width="4" stroke-linejoin="round" filter="url(#soft)"/>
+    <line x1="385" y1="160" x2="385" y2="232" stroke="#29B6FF" stroke-width="2" opacity=".6"/>
+    <line x1="160" y1="258" x2="692" y2="258" stroke="#FF6A1A" stroke-width="4"/>
+    <circle cx="430" cy="284" r="19" fill="#0A1230" stroke="#8BE04E" stroke-width="3" filter="url(#soft)"/>
+    <path d="M430 284 V271 M430 284 L440 289" stroke="#8BE04E" stroke-width="3" stroke-linecap="round" fill="none"/>
+    <line x1="470" y1="160" x2="490" y2="120" stroke="#FFD23F" stroke-width="3"/>
+    <ellipse cx="490" cy="110" rx="30" ry="9" fill="none" stroke="#FFD23F" stroke-width="5" filter="url(#glow)"/>
+    <rect x="692" y="268" width="8" height="16" fill="#FFD23F" filter="url(#glow)"/>
+    <rect x="152" y="236" width="7" height="12" fill="#FF6A1A" filter="url(#soft)"/>
+    <circle cx="245" cy="312" r="40" fill="#0A0C12" stroke="#9AA3AD" stroke-width="4"/>
+    <circle cx="245" cy="312" r="20" fill="#9AA3AD"/>
+    <circle cx="245" cy="312" r="6" fill="#0A0C12"/>
+    <circle cx="605" cy="312" r="40" fill="#0A0C12" stroke="#9AA3AD" stroke-width="4"/>
+    <circle cx="605" cy="312" r="20" fill="#9AA3AD"/>
+    <circle cx="605" cy="312" r="6" fill="#0A0C12"/>
   </svg>
 </template>
 
@@ -828,14 +873,14 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
         </div>
         <div class="illus-boite">
           <svg id="e1-porte" viewBox="0 0 390 150" role="img" aria-label="La portière de la Chronomobile, verrouillée par un code.">
-            <rect x="60" y="8" width="270" height="146" rx="18" fill="#05070F"/>
+            <path d="M60 154 L60 44 L96 8 L294 8 L330 44 L330 154 Z" fill="#05070F"/>
             <g id="e1-lueur">
               <ellipse cx="205" cy="104" rx="96" ry="44" fill="#FFD23F" opacity=".3" filter="url(#glow)"/>
               <path d="M170 150 v-52 q0 -16 16 -16 h38 q16 0 16 16 v52 z" fill="#14245A" stroke="#29B6FF" stroke-width="2"/>
             </g>
             <g id="e1-battant">
-              <path d="M60 154 L60 50 Q64 12 110 8 L280 8 Q326 12 330 50 L330 154 Z" fill="#16306E" stroke="#F4EBD0" stroke-width="3"/>
-              <path d="M84 70 Q88 28 120 26 L270 26 Q302 28 306 70 Z" fill="#29B6FF" fill-opacity=".18" stroke="#29B6FF" stroke-width="2.5"/>
+              <path d="M60 154 L60 44 L96 8 L294 8 L330 44 L330 154 Z" fill="#16306E" stroke="#F4EBD0" stroke-width="3" stroke-linejoin="round"/>
+              <path d="M84 70 L98 26 L292 26 L306 70 Z" fill="#29B6FF" fill-opacity=".18" stroke="#29B6FF" stroke-width="2.5" stroke-linejoin="round"/>
               <rect x="252" y="94" width="56" height="10" rx="5" fill="#9AA3AD"/>
               <rect x="80" y="84" width="112" height="42" rx="8" fill="#05070F" stroke="#9AA3AD" stroke-width="2"/>
               <circle id="e1-voyant" cx="96" cy="105" r="6" fill="#FF6A1A" filter="url(#soft)"/>
@@ -874,7 +919,7 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
                 <rect x="35" y="58" width="8" height="13" rx="3" fill="#FF6A1A"/>
               </g>
               <rect class="plaque" x="17" y="106" width="44" height="34" rx="6" fill="#05070F" stroke-width="1.5"/>
-              <text class="num" x="39" y="131" font-family="'Courier New', ui-monospace, Menlo, monospace" font-size="24" font-weight="bold" text-anchor="middle">?</text>
+              <g class="num sg" transform="translate(24.3 111) scale(.6)"></g>
             </g>
             <g class="objet2" data-id="fusible" tabindex="0" role="button" aria-label="Objet 2" transform="translate(78 0)">
               <rect x="0" y="0" width="78" height="150" fill="transparent"/>
@@ -885,7 +930,7 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
                 <polyline points="23,66 30,59 36,73 42,59 48,73 55,66" fill="none" stroke="#8BE04E" stroke-width="2.5" stroke-linejoin="round"/>
               </g>
               <rect class="plaque" x="17" y="106" width="44" height="34" rx="6" fill="#05070F" stroke-width="1.5"/>
-              <text class="num" x="39" y="131" font-family="'Courier New', ui-monospace, Menlo, monospace" font-size="24" font-weight="bold" text-anchor="middle">?</text>
+              <g class="num sg" transform="translate(24.3 111) scale(.6)"></g>
             </g>
             <g class="objet2" data-id="popcorn" tabindex="0" role="button" aria-label="Objet 3" transform="translate(156 0)">
               <rect x="0" y="0" width="78" height="150" fill="transparent"/>
@@ -899,7 +944,7 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
                 <path d="M28 48 L31 92 M39 48 L39 92 M50 48 L47 92" stroke="#FF6A1A" stroke-width="5"/>
               </g>
               <rect class="plaque" x="17" y="106" width="44" height="34" rx="6" fill="#05070F" stroke-width="1.5"/>
-              <text class="num" x="39" y="131" font-family="'Courier New', ui-monospace, Menlo, monospace" font-size="24" font-weight="bold" text-anchor="middle">?</text>
+              <g class="num sg" transform="translate(24.3 111) scale(.6)"></g>
             </g>
             <g class="objet2" data-id="boitier" tabindex="0" role="button" aria-label="Objet 4" transform="translate(234 0)">
               <rect x="0" y="0" width="78" height="150" fill="transparent"/>
@@ -911,7 +956,7 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
                 <path d="M41 62 l-8 13 h6 l-3 11 l10 -15 h-6 z" fill="#FFD23F"/>
               </g>
               <rect class="plaque" x="17" y="106" width="44" height="34" rx="6" fill="#05070F" stroke-width="1.5"/>
-              <text class="num" x="39" y="131" font-family="'Courier New', ui-monospace, Menlo, monospace" font-size="24" font-weight="bold" text-anchor="middle">?</text>
+              <g class="num sg" transform="translate(24.3 111) scale(.6)"></g>
             </g>
             <g class="objet2" data-id="lunettes" tabindex="0" role="button" aria-label="Objet 5" transform="translate(312 0)">
               <rect x="0" y="0" width="78" height="150" fill="transparent"/>
@@ -922,7 +967,7 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
                 <path d="M36 64 h6" stroke="#F4EBD0" stroke-width="2.5"/>
               </g>
               <rect class="plaque" x="17" y="106" width="44" height="34" rx="6" fill="#05070F" stroke-width="1.5"/>
-              <text class="num" x="39" y="131" font-family="'Courier New', ui-monospace, Menlo, monospace" font-size="24" font-weight="bold" text-anchor="middle">?</text>
+              <g class="num sg" transform="translate(24.3 111) scale(.6)"></g>
             </g>
           </svg>
         </div>
@@ -952,7 +997,7 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
             <g class="objet" data-objet="grille" tabindex="0" role="button" aria-label="Une marque dans la grille du sol">
               <rect x="238" y="50" width="96" height="88" fill="transparent"/>
               <circle class="halo" cx="286" cy="116" r="19"/>
-              <text class="chiffre" x="286" y="126" font-family="'Courier New', ui-monospace, Menlo, monospace" font-size="26" font-weight="bold" fill="#FF6A1A" text-anchor="middle">2</text>
+              <g class="chiffre sg net" data-seg="2" transform="translate(279.4 105) scale(.6)" style="color:#FF6A1A"></g>
             </g>
             <g class="objet" data-objet="cadran" tabindex="0" role="button" aria-label="Un cadran de jauge">
               <rect x="17" y="139" width="118" height="92" fill="transparent"/>
@@ -968,7 +1013,7 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
               <g class="chiffre" transform="rotate(-8 195 185)">
                 <rect x="166" y="160" width="58" height="50" rx="10" fill="#FFD23F"/>
                 <path d="M212 160 h2 q10 0 10 10 v2 z" fill="#E0B21E"/>
-                <text x="195" y="198" font-family="'Courier New', ui-monospace, Menlo, monospace" font-size="34" font-weight="bold" fill="#0A1230" text-anchor="middle">2</text>
+                <g class="sg net" data-seg="2" transform="translate(185.6 168) scale(.85)" style="color:#0A1230"></g>
               </g>
             </g>
             <g class="objet" data-objet="ticket" tabindex="0" role="button" aria-label="Un ticket de cinéma">
@@ -978,7 +1023,7 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
                 <rect x="272" y="161" width="84" height="48" rx="6" fill="#F3EBD3"/>
                 <line x1="296" y1="161" x2="296" y2="209" stroke="#9A927C" stroke-dasharray="4 4"/>
                 <text x="304" y="181" font-family="'Courier New', ui-monospace, Menlo, monospace" font-size="11" font-weight="bold" fill="#5A5340">CINÉ</text>
-                <text x="334" y="203" font-family="'Courier New', ui-monospace, Menlo, monospace" font-size="22" font-weight="bold" fill="#1E9E0A" text-anchor="middle">7</text>
+                <g class="sg net" data-seg="7" transform="translate(328 184) scale(.56)" style="color:#1E9E0A"></g>
               </g>
             </g>
             <g class="objet" data-objet="calendrier" tabindex="0" role="button" aria-label="Un calendrier déchiré">
@@ -1082,7 +1127,7 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
             <div><dt>PLAN B</dt><dd class="v2" id="rev-planb"></dd></div>
             <div><dt>PILOTE</dt><dd>Léna</dd></div>
             <div><dt>COPILOTE</dt><dd id="rev-copilote"></dd></div>
-            <div><dt>TEMPS</dt><dd id="rev-temps"></dd></div>
+            <div><dt>TEMPS</dt><dd class="temps led" id="rev-temps"></dd></div>
           </dl>
         </div>
         <p class="rev-note" id="rev-note"></p>
@@ -1119,8 +1164,13 @@ const CONFIG = {
   ACCUEIL: "À REMPLIR : 2 phrases d'Adrien pour Léna",
   ENIGME1: {
     question: "À REMPLIR : question sur un souvenir de journée ciné",
-    code: "0000", // À REMPLIR : réponse à 4 chiffres
-    indices: ["À REMPLIR : indice 1", "À REMPLIR : indice 2"]
+    // Le code et les indices vont avec une question du type :
+    // « Séance à 14 h 30, film de 1 h 45. À quelle heure on ressortait ? »
+    code: "1615", // réponse à 4 chiffres : 14 h 30 + 1 h 45 = 16 h 15
+    indices: [
+      "Pas besoin de mémoire, juste d'une addition : l'heure de la séance plus la durée du film.",
+      "14 h 30 + 1 h 45, ça fait 16 h 15. Tape 1615."
+    ]
   },
   PENALITE_SECONDES: 20,
   SESSIONS: [
@@ -1170,6 +1220,63 @@ const CONFIG = {
   function deux(n) { return (n < 10 ? '0' : '') + n; }
   function auHasard(liste) { return liste[Math.floor(Math.random() * liste.length)]; }
   var MOUVEMENT_REDUIT = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  /* ---------- Chiffres à 7 segments (premières horloges digitales) ---------- */
+  //    a
+  //  f   b
+  //    g
+  //  e   c
+  //    d
+  var SEGMENTS = {
+    a: '3.6,3 5.6,1 16.4,1 18.4,3 16.4,5 5.6,5',
+    b: '19,4.6 21,6.6 21,16.4 19,18.4 17,16.4 17,6.6',
+    c: '19,21.6 21,23.6 21,33.4 19,35.4 17,33.4 17,23.6',
+    d: '3.6,37 5.6,35 16.4,35 18.4,37 16.4,39 5.6,39',
+    e: '3,21.6 5,23.6 5,33.4 3,35.4 1,33.4 1,23.6',
+    f: '3,4.6 5,6.6 5,16.4 3,18.4 1,16.4 1,6.6',
+    g: '3.6,20 5.6,18 16.4,18 18.4,20 16.4,22 5.6,22'
+  };
+  var ALLUMES = { '0': 'abcdef', '1': 'bc', '2': 'abdeg', '3': 'abcdg', '4': 'bcfg', '5': 'acdfg', '6': 'acdefg', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg', '-': 'g', '_': 'd' };
+  // Allume les segments d'un chiffre dans un <svg> ou un <g> (boîte de 22 x 40).
+  function dessinerChiffre(cible, car) {
+    var k, i, polys = cible.querySelectorAll('polygon');
+    if (!polys.length) {
+      for (k in SEGMENTS) cible.appendChild(creerSvg('polygon', { points: SEGMENTS[k], 'data-s': k }));
+      polys = cible.querySelectorAll('polygon');
+    }
+    var allumes = ALLUMES[car] || '';
+    for (i = 0; i < polys.length; i++) polys[i].setAttribute('class', allumes.indexOf(polys[i].getAttribute('data-s')) !== -1 ? 'on' : '');
+  }
+  // Afficheur HTML : écrit « 12:34 » ou « 7 » en segments. Le texte reste présent, caché, pour les lecteurs d'écran.
+  // « _ » = case vide (seul le segment du bas est allumé).
+  function afficher(el, texte) {
+    texte = String(texte);
+    var i, dessin, forme = texte.replace(/[^:]/g, '#');
+    if (el.getAttribute('data-forme') !== forme) {
+      vider(el);
+      el.appendChild(creer('span', 'cache-visuel', ''));
+      for (i = 0; i < texte.length; i++) {
+        if (texte.charAt(i) === ':') {
+          dessin = creerSvg('svg', { viewBox: '0 0 8 40', 'class': 'seg7 deux-points', 'aria-hidden': 'true', focusable: 'false' });
+          dessin.appendChild(creerSvg('rect', { x: 2, y: 10, width: 4.5, height: 4.5 }));
+          dessin.appendChild(creerSvg('rect', { x: 2, y: 25.5, width: 4.5, height: 4.5 }));
+        } else {
+          dessin = creerSvg('svg', { viewBox: '0 0 22 40', 'class': 'seg7', 'aria-hidden': 'true', focusable: 'false' });
+        }
+        el.appendChild(dessin);
+      }
+      el.setAttribute('data-forme', forme);
+    }
+    el.firstChild.textContent = texte.replace(/_/g, '');
+    var dessins = el.querySelectorAll('svg');
+    for (i = 0; i < dessins.length; i++) if (texte.charAt(i) !== ':') dessinerChiffre(dessins[i], texte.charAt(i));
+  }
+  // Même chose dans un groupe SVG (plaques des objets, chiffres cachés du cockpit).
+  function ecrireSeg(g, texte) {
+    texte = String(texte);
+    while (g.childNodes.length < texte.length) g.appendChild(creerSvg('g', { transform: 'translate(' + (g.childNodes.length * 26) + ' 0)' }));
+    for (var i = 0; i < g.childNodes.length; i++) dessinerChiffre(g.childNodes[i], texte.charAt(i));
+  }
 
   // Appui immédiat au doigt (pointerdown), avec repli clavier (click).
   function appui(el, fn) {
@@ -1313,7 +1420,7 @@ const CONFIG = {
     var s = Math.min(Math.floor(ms / 1000), 99 * 60 + 59);
     return deux(Math.floor(s / 60)) + ':' + deux(s % 60);
   }
-  function majChrono() { elChrono.textContent = formatTemps(chrono.ms); }
+  function majChrono() { afficher(elChrono, formatTemps(chrono.ms)); }
   setInterval(function () {
     var t = performance.now(), dt = t - chrono.dernier;
     chrono.dernier = t;
@@ -1494,19 +1601,19 @@ const CONFIG = {
   // o : { ecran, clavier, cases, msg, incomplet, valider(saisie) -> true si c'est la bonne réponse }
   function creerPave(o) {
     var saisie = '', bloque = false, cases = $$('.case', o.cases), n = cases.length;
-    function afficher() { cases.forEach(function (c, i) { c.textContent = saisie.charAt(i); }); }
+    function montrer() { cases.forEach(function (c, i) { afficher(c, saisie.charAt(i) || '_'); }); }
     function chiffre(c) {
       if (bloque || saisie.length >= n) return;
       if (!saisie) o.cases.classList.remove('secoue');
       saisie += c;
       son.touche();
-      afficher();
+      montrer();
     }
     function effacerUn() {
       if (bloque) return;
       saisie = saisie.slice(0, -1);
       son.touche();
-      afficher();
+      montrer();
     }
     function valider() {
       if (bloque) return;
@@ -1525,7 +1632,7 @@ const CONFIG = {
       void o.cases.offsetWidth;
       o.cases.classList.add('secoue');
       saisie = '';
-      setTimeout(afficher, 320);
+      setTimeout(montrer, 320);
     }
     ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'EFF', '0', 'OK'].forEach(function (t) {
       var b = creer('button', 'btn', t);
@@ -1545,7 +1652,7 @@ const CONFIG = {
       remettre: function () {
         saisie = ''; bloque = false;
         o.cases.classList.remove('gagne', 'secoue');
-        afficher();
+        montrer();
       }
     };
   }
@@ -1573,6 +1680,8 @@ const CONFIG = {
     });
     $$('[data-chrono]').forEach(function (boite) { boite.appendChild(tplChrono.content.cloneNode(true)); });
     dessinerGrille($('#e3-grille'), 40, 350, 96, 132, '#FF6A1A', 0.4);
+    // Chiffres cachés du cockpit, en segments.
+    $$('[data-seg]').forEach(function (g) { ecrireSeg(g, g.getAttribute('data-seg')); });
     // Étoiles de l'arrivée (positions fixes, pseudo-aléatoires).
     var ciel = $('#rev-etoiles'), graine = 7;
     function alea() { graine = (graine * 16807) % 2147483647; return graine / 2147483647; }
@@ -1727,7 +1836,8 @@ const CONFIG = {
       groupes.forEach(function (g, i) {
         var id = g.getAttribute('data-id'), o = OBJETS[id], vu = etat.e2vus.indexOf(id) !== -1 || resolu;
         g.classList.toggle('vu', vu);
-        $('.num', g).textContent = vu ? o.n : '?';
+        // Plaque à 2 chiffres : « -- » tant que l'objet n'a pas été touché.
+        ecrireSeg($('.num', g), vu ? (o.n < 10 ? ' ' : '') + o.n : '--');
         g.setAttribute('aria-label', vu ? o.nom + ', numéro ' + o.n : 'Objet ' + (i + 1));
       });
     }
@@ -1844,7 +1954,7 @@ const CONFIG = {
       son.touche(); majMolettes(); sauver();
     });
     function majMolettes() {
-      afficheurs.forEach(function (a, i) { a.textContent = etat.roues[i]; });
+      afficheurs.forEach(function (a, i) { afficher(a, etat.roues[i]); });
       affMois.textContent = MOIS[etat.mois];
     }
     function majObjets() {
@@ -2197,8 +2307,8 @@ const CONFIG = {
       $('#rev-seance').textContent = formatSeance(r.seance);
       $('#rev-planb').textContent = formatSeance(r.planB);
       $('#rev-copilote').textContent = r.copilote;   // prénom saisi : textContent
-      $('#rev-temps').textContent = r.temps;
-      elChrono.textContent = r.temps;
+      afficher($('#rev-temps'), r.temps);
+      afficher(elChrono, r.temps);
       // Après un envoi réussi, le bouton d'envoi n'existe plus.
       btnEnvoyer.hidden = etat.envoye;
       btnEnvoyer.disabled = false;

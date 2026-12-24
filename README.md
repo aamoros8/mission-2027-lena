@@ -13,12 +13,14 @@ Ouvre `index.html` et cherche `const CONFIG` (tout en haut du script, vers la fi
 | Réglage | À faire |
 | --- | --- |
 | `ACCUEIL` | Tes 2 phrases pour Léna, affichées sur le premier écran. |
-| `ENIGME1.question` | La question sur un souvenir de journée ciné. |
-| `ENIGME1.code` | La réponse : exactement 4 chiffres, **entre guillemets** (`"0412"`, pas `0412`). |
-| `ENIGME1.indices` | 2 indices : le premier léger, le second presque la réponse. |
+| `ENIGME1.question` | La question sur un souvenir de journée ciné. Elle doit mener au code ci-dessous. |
+| `ENIGME1.code` | Déjà rempli : `"1615"`. Exactement 4 chiffres, **entre guillemets** (`"0412"`, pas `0412`). |
+| `ENIGME1.indices` | Déjà remplis : 2 indices, le premier léger, le second presque la réponse. |
 | `WEB3FORMS_KEY` | Déjà remplie. Le message part vers l'adresse liée à cette clé sur web3forms.com. |
 | `PENALITE_SECONDES` | 20 par défaut : secondes ajoutées au chrono à chaque erreur. |
 | `SESSIONS` | Les séances proposées, au format `"2027-09-25T15:00"`. Vérifie-les avant d'envoyer le jeu. |
+
+Le code `1615` et ses 2 indices vont avec une question du type : « Séance à 14 h 30, film de 1 h 45. À quelle heure on ressortait ? » (14 h 30 + 1 h 45 = 16 h 15). Si tu préfères une autre question, change le code et les 2 indices avec elle.
 
 Les textes des énigmes 2, 3 et 4 sont déjà écrits. Si tu veux les retoucher, ils sont dans le script, sous les titres `2. LE COURANT`, `3. LA DESTINATION` et `5. LE DÉCOLLAGE`.
 
