@@ -1,0 +1,101 @@
+# Mission 2027
+
+Petit jeu d'évasion de 5 minutes, à ouvrir sur iPhone en scannant un QR code.
+Léna résout 4 énigmes, choisit sa séance, un plan B et son copilote, puis envoie son choix à Adrien.
+
+Tout le jeu tient dans `index.html` : pas de framework, pas de dépendance, pas d'image ni de police externe.
+La seule requête réseau est l'envoi final.
+
+## 1. Ce qu'il faut remplir
+
+Ouvre `index.html` et cherche `const CONFIG` (tout en haut du script, vers la fin du fichier).
+
+| Réglage | À faire |
+| --- | --- |
+| `ACCUEIL` | Tes 2 phrases pour Léna, affichées sur le premier écran. |
+| `ENIGME1.question` | La question sur un souvenir de journée ciné. |
+| `ENIGME1.code` | La réponse : exactement 4 chiffres, **entre guillemets** (`"0412"`, pas `0412`). |
+| `ENIGME1.indices` | 2 indices : le premier léger, le second presque la réponse. |
+| `WEB3FORMS_KEY` | Déjà remplie. Le message part vers l'adresse liée à cette clé sur web3forms.com. |
+| `PENALITE_SECONDES` | 20 par défaut : secondes ajoutées au chrono à chaque erreur. |
+| `SESSIONS` | Les séances proposées, au format `"2027-09-25T15:00"`. Vérifie-les avant d'envoyer le jeu. |
+
+Les textes des énigmes 2, 3 et 4 sont déjà écrits. Si tu veux les retoucher, ils sont dans le script, sous les titres `2. LE COURANT`, `3. LA DESTINATION` et `5. LE DÉCOLLAGE`.
+
+Garde les apostrophes droites à l'intérieur des guillemets doubles : `"C'est parti"` fonctionne tel quel.
+
+## 2. Tester en local
+
+Dans le dossier du projet :
+
+```
+python3 -m http.server 8000
+```
+
+Puis ouvre <http://localhost:8000/> dans un navigateur.
+Pour tester sur ton téléphone (même Wi-Fi) : `http://ADRESSE-IP-DE-TON-ORDI:8000/`.
+
+### Outils de test
+
+| Adresse | Effet |
+| --- | --- |
+| `?test=1` | Mode test : l'envoi est simulé (aucun appel réseau), un bouton « Passer l'énigme » apparaît, et le message qui serait envoyé s'affiche à la fin. Un bandeau jaune rappelle aussi ce qu'il reste à remplir dans `CONFIG`. Cette partie est rangée à part : elle ne touche pas à la vraie. |
+| `?reset=1` | Efface la sauvegarde (y compris « déjà envoyé ») et recharge la page sans paramètre. |
+
+Exemples : <http://localhost:8000/?test=1> et <http://localhost:8000/?reset=1>.
+
+### Avant de donner le QR code à Léna
+
+1. Joue une partie entière en `?test=1` pour relire tes textes.
+2. Joue une vraie partie sur ton téléphone et envoie-la : tu dois recevoir le mail « Mission 2027 : Léna a choisi ! ». C'est le seul test qui vérifie la clé Web3Forms.
+3. Sur ce même téléphone, ouvre l'adresse avec `?reset=1` pour effacer ta partie.
+
+La sauvegarde est propre à chaque téléphone : tes essais n'apparaissent pas sur celui de Léna.
+
+## 3. Mettre en ligne avec GitHub Pages
+
+1. Pousse la branche `main` sur GitHub.
+2. Sur la page du dépôt : **Settings**, puis **Pages**.
+3. Dans « Build and deployment », **Source** : **Deploy from a branch**.
+4. **Branch** : `main`, dossier `/ (root)`, puis **Save**.
+5. Attends une à deux minutes.
+
+Adresse finale, à mettre dans le QR code :
+
+**<https://aamoros8.github.io/mission-2027-lena/>**
+
+Le fichier `.nojekyll` (vide) demande à GitHub de servir les fichiers tels quels.
+Le dossier `refs/` (planches de style) est listé dans `.gitignore` : il n'est pas publié.
+
+## 4. Ce que fait le jeu
+
+1. **Accueil** : ton message, « Monter à bord ». Le chrono démarre.
+2. **La portière** : ta question, un code à 4 chiffres.
+3. **Le courant** : 5 objets numérotés, deux vont ensemble. Réponse : 37 (fusible 14 + boîtier à fusibles 23).
+4. **La destination** : 4 chiffres colorés cachés dans le cockpit (2027) et un mois (SEP ou OCT).
+5. **La séance et l'équipage** : une séance, un plan B, le prénom du copilote.
+6. **Le décollage** : 3 appuis d'affilée dans la zone verte.
+7. **La révélation** : la carte du spectacle, puis « Envoyer définitivement à Adrien ».
+
+Règles communes :
+
+- Le chrono compte le temps écoulé, sans limite, seulement quand la page est visible. Chaque erreur ajoute 20 secondes.
+- « Indice » donne 2 indices par énigme, gratuits. Après 4 erreurs, le jeu propose « Voir la solution » : Léna ne peut pas rester bloquée.
+- La partie est sauvegardée sur le téléphone à chaque action : si Léna ferme la page, elle reprend au même écran avec le même chrono.
+- « Rejouer » n'envoie jamais rien. L'envoi ne part qu'après la confirmation « Tu es sûre ? C'est ton choix final. ».
+- Après un envoi réussi, chaque visite ouvre le récapitulatif. Il n'y a plus de bouton d'envoi, seulement « Rejouer pour le plaisir ».
+- Si l'envoi échoue 3 fois de suite, le récapitulatif reste affiché avec « Envoie une capture d'écran à Adrien » et un bouton pour réessayer.
+
+Le son (petits bips) est coupé par défaut : le bouton haut-parleur l'active.
+
+## 5. Le mail reçu
+
+Objet : `Mission 2027 : Léna a choisi !`
+
+```
+Séance choisie : Sam 25 sept. · 15h (2027-09-25T15:00)
+Plan B : Ven 1er oct. · 20h (2027-10-01T20:00)
+Copilote : Prénom
+Temps de mission : 06:42
+Envoyé le : 25/12/2026 à 11h30
+```

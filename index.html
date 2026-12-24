@@ -1,0 +1,2406 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0A1230">
+<meta name="format-detection" content="telephone=no">
+<title>Mission 2027</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230A1230'/%3E%3Cpath d='M19 4 11 17h5l-3 11 9-14h-5z' fill='%23FFD23F'/%3E%3C/svg%3E">
+<style>
+/* ---------- Base ---------- */
+:root {
+  --nuit: #0A1230;
+  --orange: #FF6A1A;
+  --bleu: #29B6FF;
+  --jaune: #FFD23F;
+  --vert: #8BE04E;
+  --creme: #F4EBD0;
+  --acier: #9AA3AD;
+  --noir: #05070F;
+  --eteint: #4A4A7A;
+  --police: 'Courier New', ui-monospace, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body {
+  height: 100%;
+  margin: 0;
+  background: var(--noir);
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+body {
+  font-family: var(--police);
+  color: var(--creme);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+h1, h2, h3, p, dl, dd { margin: 0; }
+button {
+  font: inherit;
+  color: inherit;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
+  outline: 3px solid var(--creme);
+  outline-offset: 2px;
+}
+.cache-visuel {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+#app {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  max-width: 430px;
+  margin: 0 auto;
+  background: var(--nuit);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+@media (min-width: 500px) {
+  body { display: flex; align-items: center; justify-content: center; }
+  #app {
+    width: 430px;
+    height: min(100dvh, 880px);
+    border: 1px solid rgba(154, 163, 173, .5);
+    border-radius: 18px;
+  }
+}
+
+/* ---------- Boutons : repos, appuyé, désactivé ---------- */
+.btn {
+  --c: #FF6A1A; --cf: rgba(255, 106, 26, .12);
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 12px;
+  border: 2px solid var(--c);
+  border-radius: 12px;
+  background: var(--cf);
+  color: var(--c);
+  font-size: 16px;
+  font-weight: bold;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  box-shadow: 0 0 8px var(--cf), inset 0 0 8px var(--cf);
+  transition: background .15s, color .15s, box-shadow .15s;
+}
+.btn:active:not(:disabled), .btn.appuye {
+  background: var(--c);
+  color: var(--nuit);
+  box-shadow: 0 0 18px var(--c);
+  transition-duration: 0s;
+}
+.btn:disabled {
+  border: 2px dashed var(--eteint);
+  background: none;
+  color: var(--eteint);
+  box-shadow: none;
+  cursor: default;
+}
+.btn + .btn { margin-top: 10px; }
+.btn.petit { min-height: 44px; font-size: 14px; }
+
+/* ---------- Afficheurs LED : léger scintillement ---------- */
+.led { animation: scintille 4.3s infinite; }
+@keyframes scintille {
+  0%, 46%, 54%, 78%, 84%, 100% { opacity: 1; }
+  50% { opacity: .84; }
+  81% { opacity: .92; }
+}
+
+/* ---------- Bandeau ---------- */
+.hud {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: calc(8px + env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
+  background: linear-gradient(#3B4454, #1B202A);
+  border-bottom: 2px solid rgba(154, 163, 173, .8);
+  position: relative;
+  z-index: 3;
+}
+.hud-chrono {
+  min-width: 92px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: var(--noir);
+  color: var(--jaune);
+  font-size: 24px;
+  font-weight: bold;
+  text-align: center;
+  text-shadow: 0 0 8px rgba(255, 210, 63, .7);
+}
+.hud-penalite {
+  color: var(--orange);
+  font-size: 18px;
+  font-weight: bold;
+  text-shadow: 0 0 8px rgba(255, 106, 26, .8);
+  opacity: 0;
+  white-space: nowrap;
+}
+.hud-penalite.visible { animation: penalite 1.4s ease-out; }
+@keyframes penalite {
+  0% { opacity: 0; transform: translateY(8px) scale(.8); }
+  15% { opacity: 1; transform: none; }
+  75% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-8px); }
+}
+.hud-espace { flex: 1; }
+.hud .btn { width: auto; min-height: 44px; min-width: 92px; padding: 6px 12px; font-size: 14px; }
+.hud-son {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1.5px solid rgba(244, 235, 208, .6);
+  border-radius: 50%;
+  background: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background .15s;
+}
+.hud-son:active { background: rgba(244, 235, 208, .25); }
+.hud-son svg { width: 26px; height: 26px; }
+.hud-son .barre { display: none; }
+.hud-son.coupe { border-style: dashed; border-color: var(--acier); }
+.hud-son.coupe .barre { display: block; }
+.hud-son.coupe .onde { display: none; }
+.hud-son.coupe .corps { opacity: .45; }
+
+.bande-test {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px max(12px, env(safe-area-inset-right)) 4px max(12px, env(safe-area-inset-left));
+  background: var(--jaune);
+  color: var(--nuit);
+  font-size: 12px;
+  font-weight: bold;
+  z-index: 3;
+}
+.bande-test span { flex: 1; }
+.bande-test button {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 2px solid var(--nuit);
+  border-radius: 10px;
+  background: none;
+  color: var(--nuit);
+  font-size: 13px;
+  font-weight: bold;
+}
+.bande-test button:active { background: var(--nuit); color: var(--jaune); }
+.bande-test button:disabled { border-style: dashed; opacity: .4; }
+
+/* ---------- Écrans ---------- */
+.ecran {
+  flex: 1;
+  min-height: 0;
+  display: none;
+  flex-direction: column;
+}
+.ecran.actif { display: flex; animation: apparait .25s ease-out; }
+@keyframes apparait { from { opacity: 0; } to { opacity: 1; } }
+
+.scene {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+}
+.scene.ciel { background: linear-gradient(#050A1E, #1C2E6B); }
+.scene.cockpit { background: #070B1C; transition: background .3s; }
+.scene.cockpit.eteint { background: #020308; }
+.scene.arrivee { background: linear-gradient(#050A1E 0%, #16245C 55%, #5A2F5E 84%, #C2511F 100%); }
+
+.d-nuages { position: absolute; top: 0; left: 0; width: 100%; height: 110px; }
+/* L'éclair ne frappe que de temps en temps. */
+.d-eclair { position: absolute; top: 34px; right: 4px; width: 80px; height: 62%; max-height: 330px; opacity: 0; animation: eclair 7s infinite; }
+.scene[data-eclair="gauche"] .d-eclair { right: auto; left: 4px; transform: scaleX(-1); animation-delay: -3s; }
+@keyframes eclair {
+  0%, 61%, 66%, 100% { opacity: 0; }
+  62% { opacity: 1; } 63% { opacity: .2; } 64% { opacity: 1; } 65% { opacity: .5; }
+}
+.d-grille { position: absolute; left: 0; bottom: 0; width: 100%; height: 28%; max-height: 124px; }
+.d-etoiles { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.scene-contenu {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px 10px;
+  text-align: center;
+}
+.scene-contenu.defile { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+
+.etape { font-size: 12px; font-weight: bold; letter-spacing: 2px; color: var(--acier); }
+.titre {
+  font-size: 23px;
+  font-weight: bold;
+  color: var(--bleu);
+  text-shadow: 0 0 10px rgba(41, 182, 255, .7);
+}
+.question { font-size: 15px; line-height: 1.35; color: var(--creme); opacity: .92; overflow-wrap: anywhere; }
+.message {
+  min-height: 2.7em;
+  font-size: 14px;
+  line-height: 1.35;
+  font-weight: bold;
+  color: var(--jaune);
+}
+.message.ok { color: var(--vert); }
+.message.non { color: var(--orange); }
+
+.illus-boite { flex: 1 1 0; min-height: 0; width: 100%; position: relative; }
+.illus-boite > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.panneau {
+  flex: none;
+  position: relative;
+  z-index: 2;
+  padding: 16px max(16px, env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  border-top: 2px solid rgba(154, 163, 173, .8);
+  /* Métal et deux rivets. */
+  background:
+    radial-gradient(circle at 12px 12px, rgba(154, 163, 173, .7) 4px, transparent 4.5px),
+    radial-gradient(circle at calc(100% - 12px) 12px, rgba(154, 163, 173, .7) 4px, transparent 4.5px),
+    linear-gradient(#3B4454, #1B202A);
+}
+.consigne { font-size: 15px; line-height: 1.4; text-align: center; margin-bottom: 10px; }
+.consigne.discret { font-size: 13px; opacity: .75; }
+.panneau .message { text-align: center; margin-bottom: 8px; }
+
+/* ---------- Accueil ---------- */
+.titre-jeu {
+  margin-top: 6px;
+  font-size: clamp(34px, 11vw, 46px);
+  font-weight: bold;
+  color: var(--orange);
+  text-shadow: 0 0 12px rgba(255, 106, 26, .75);
+  line-height: 1;
+}
+.accueil-texte { font-size: 16px; line-height: 1.4; font-weight: bold; color: var(--jaune); overflow-wrap: anywhere; }
+.voiture-boite { flex: 1 1 0; min-height: 0; width: 100%; position: relative; }
+.voiture-boite .chrono-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.chrono-svg .trainee { opacity: 0; transition: opacity .3s; }
+.a-remplir { font-size: 12px; font-weight: bold; color: var(--nuit); background: var(--jaune); border-radius: 6px; padding: 4px 8px; margin-bottom: 10px; text-align: center; }
+
+/* ---------- Afficheurs à chiffres et clavier ---------- */
+.afficheurs { display: flex; gap: 10px; justify-content: center; }
+.case {
+  width: 52px;
+  height: 66px;
+  border: 2.5px solid var(--acier);
+  border-radius: 10px;
+  background: #070720;
+  color: var(--jaune);
+  font-size: 40px;
+  font-weight: bold;
+  line-height: 61px;
+  text-shadow: 0 0 8px rgba(255, 210, 63, .7);
+  position: relative;
+  transition: border-color .15s;
+}
+.case:empty::after {
+  content: "";
+  position: absolute;
+  left: 14px; right: 14px; bottom: 12px;
+  height: 4px;
+  background: var(--jaune);
+  opacity: .6;
+}
+.afficheurs.secoue { animation: secoue .3s; }
+.afficheurs.secoue .case { border-color: var(--orange); }
+.afficheurs.gagne .case { border-color: var(--vert); color: var(--vert); text-shadow: 0 0 8px rgba(139, 224, 78, .8); }
+@keyframes secoue {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); } 40% { transform: translateX(8px); }
+  60% { transform: translateX(-6px); } 80% { transform: translateX(6px); }
+}
+.clavier {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  max-width: 330px;
+  margin: 0 auto;
+}
+.clavier .btn { min-height: 44px; height: 54px; height: clamp(44px, 6.6dvh, 58px); padding: 0; font-size: 22px; margin: 0; }
+.clavier .btn.mot { font-size: 16px; }
+
+/* ---------- Énigme 1 : la portière ---------- */
+#e1-battant { transform-box: fill-box; transform-origin: 0 50%; transition: transform .3s ease-in; }
+#e1-porte.ouverte #e1-battant { transform: scaleX(.12); }
+#e1-lueur { opacity: 0; transition: opacity .3s; }
+#e1-porte.ouverte #e1-lueur { opacity: 1; }
+
+/* ---------- Énigme 2 : le courant ---------- */
+.objet2 { cursor: pointer; }
+.objet2 .dessin { opacity: .26; transition: opacity .2s; }
+.objet2.vu .dessin, .scene.cockpit:not(.eteint) .objet2 .dessin { opacity: 1; }
+.objet2 .num { fill: #7C7CB0; transition: fill .2s; }
+.objet2.vu .num { fill: #FFD23F; }
+.objet2 .plaque { stroke: #4A4A7A; transition: stroke .2s; }
+.objet2.vu .plaque { stroke: #FFD23F; }
+#e2-plafonnier { opacity: 0; transition: opacity .3s; }
+.scene.cockpit:not(.eteint) #e2-plafonnier { opacity: 1; }
+
+/* ---------- Énigme 3 : la destination ---------- */
+.objet { cursor: pointer; }
+.objet .halo { fill: none; stroke: #8BE04E; stroke-width: 2.5; stroke-dasharray: 6 5; opacity: 0; transition: opacity .2s; }
+.objet.trouve .halo { opacity: 1; }
+.objet .chiffre { opacity: .7; transition: opacity .2s; }
+.objet.trouve .chiffre { opacity: 1; }
+.objet.lu .papier { opacity: .6; }
+.molettes { display: grid; grid-template-columns: repeat(4, 1fr) 1.7fr; gap: 6px; margin-bottom: 6px; }
+.molette { display: flex; flex-direction: column; align-items: stretch; min-width: 0; }
+.molette button {
+  width: 100%;
+  height: 44px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--c);
+  font-size: 30px;
+  font-weight: bold;
+  line-height: 44px;
+  transition: transform .15s, text-shadow .15s;
+}
+.molette button:active { text-shadow: 0 0 12px var(--c); transform: scale(1.3); transition-duration: 0s; }
+.m-aff {
+  height: 62px;
+  height: clamp(48px, 7.4dvh, 72px);
+  border: 3px solid var(--c);
+  border-radius: 10px;
+  background: var(--noir);
+  color: var(--c);
+  font-size: 38px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-shadow: 0 0 8px var(--c);
+}
+.molette.mois { --c: #F4EBD0; }
+.molette.mois .m-aff { border-color: var(--acier); font-size: 28px; }
+
+/* ---------- Écran 4 : séance et équipage ---------- */
+.semaine { width: 100%; }
+.semaine h3 {
+  margin: 6px 0 6px;
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  color: var(--acier);
+  text-transform: uppercase;
+  text-align: left;
+}
+.seances { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.seance {
+  position: relative;
+  min-height: 50px;
+  padding: 6px 4px;
+  border: 2px solid rgba(154, 163, 173, .7);
+  border-radius: 10px;
+  background: rgba(5, 7, 15, .7);
+  color: var(--creme);
+  font-size: 14px;
+  font-weight: bold;
+  line-height: 1.2;
+  transition: background .15s, border-color .15s, color .15s;
+}
+.seance:active { background: rgba(244, 235, 208, .2); }
+.seance.choix1 { border-color: var(--orange); background: var(--orange); color: var(--nuit); box-shadow: 0 0 14px var(--orange); }
+.seance.planb { border-color: var(--bleu); background: rgba(41, 182, 255, .25); color: var(--bleu); box-shadow: 0 0 10px rgba(41, 182, 255, .6); }
+.seance .pastille {
+  position: absolute; top: -8px; right: -5px;
+  min-width: 22px; height: 22px;
+  border-radius: 11px;
+  background: var(--nuit);
+  border: 2px solid currentColor;
+  font-size: 13px; font-weight: bold; line-height: 18px;
+  display: none;
+}
+.seance.choix1 .pastille { display: block; color: var(--orange); }
+.seance.planb .pastille { display: block; color: var(--bleu); }
+.suite {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 2;
+  padding: 26px 0 6px;
+  background: linear-gradient(rgba(7, 11, 28, 0), #070B1C 62%);
+  color: var(--jaune);
+  font-size: 12px; font-weight: bold; letter-spacing: 1px; text-align: center;
+  pointer-events: none;
+  transition: opacity .2s;
+}
+.suite.cache { opacity: 0; }
+.recap { width: 100%; font-size: 14px; }
+.recap div { display: flex; gap: 8px; padding: 3px 0; text-align: left; }
+.recap dt { flex: none; width: 92px; color: var(--acier); font-weight: bold; }
+.recap dd { flex: 1; min-width: 0; font-weight: bold; overflow-wrap: anywhere; }
+.recap .v1 { color: var(--orange); }
+.recap .v2 { color: var(--bleu); }
+.panneau .recap { margin-bottom: 8px; }
+.champ {
+  display: block;
+  width: 100%;
+  height: 50px;
+  margin-bottom: 8px;
+  padding: 0 14px;
+  border: 2.5px solid var(--bleu);
+  border-radius: 10px;
+  background: var(--noir);
+  color: var(--jaune);
+  font-family: var(--police);
+  font-size: 20px;
+  font-weight: bold;
+  text-align: center;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.champ::placeholder { color: #7C7CB0; font-weight: normal; font-size: 16px; }
+
+/* ---------- Énigme 4 : le décollage ---------- */
+.jauge {
+  position: relative;
+  height: 44px;
+  margin: 4px 4px 12px;
+  border: 2px solid var(--acier);
+  border-radius: 22px;
+  background: var(--noir);
+}
+.jauge-piste { position: absolute; left: 14px; right: 14px; top: 0; bottom: 0; }
+.jauge-zone {
+  position: absolute; top: 3px; bottom: 3px;
+  border: 2px solid var(--vert);
+  border-radius: 10px;
+  background: rgba(139, 224, 78, .35);
+  box-shadow: 0 0 10px rgba(139, 224, 78, .5);
+  transition: background .15s;
+}
+.jauge-zone.touche { background: var(--vert); }
+.jauge-aiguille {
+  position: absolute; top: -8px; bottom: -8px; left: -3px;
+  width: 6px;
+  border-radius: 3px;
+  background: var(--jaune);
+  box-shadow: 0 0 10px var(--jaune);
+  will-change: transform;
+}
+.points { display: flex; gap: 14px; justify-content: center; }
+.points span {
+  width: 22px; height: 22px;
+  border: 2px solid var(--vert);
+  border-radius: 50%;
+  opacity: .5;
+  transition: background .15s, opacity .15s;
+}
+.points span.fait { background: var(--vert); opacity: 1; box-shadow: 0 0 12px var(--vert); }
+.lancer {
+  display: block;
+  width: 128px; height: 128px;
+  width: clamp(104px, 19dvh, 144px);
+  height: clamp(104px, 19dvh, 144px);
+  margin: 10px auto 0;
+  border: 4px solid var(--orange);
+  border-radius: 50%;
+  background: rgba(255, 106, 26, .12);
+  color: var(--orange);
+  font-size: 22px;
+  font-weight: bold;
+  box-shadow: 0 0 22px rgba(255, 106, 26, .6), inset 0 0 18px rgba(255, 106, 26, .25);
+  text-shadow: 0 0 8px rgba(255, 106, 26, .7);
+  transition: background .15s, color .15s;
+}
+.lancer:active:not(:disabled), .lancer.appuye { background: var(--orange); color: var(--nuit); text-shadow: none; transition-duration: 0s; }
+.lancer:disabled { border: 4px dashed var(--eteint); color: var(--eteint); background: none; box-shadow: none; text-shadow: none; }
+#ecran-decollage .chrono-svg { transition: transform .3s; }
+#ecran-decollage.p1 .chrono-svg { transform: translateY(-4px); }
+#ecran-decollage.p2 .chrono-svg { transform: translateY(-9px); }
+#ecran-decollage.p3 .chrono-svg { transform: translateY(-14px); }
+#ecran-decollage.p1 .trainee.t1, #ecran-decollage.p2 .trainee.t1, #ecran-decollage.p2 .trainee.t2,
+#ecran-decollage.p3 .trainee { opacity: .9; }
+
+/* ---------- Écran 6 : la révélation ---------- */
+#rev-anim .trainee { opacity: .9; }
+#rev-anim .chrono-svg { transform: translateY(-14px); }
+#rev-anim.go .chrono-svg { animation: depart 2.6s cubic-bezier(.55, 0, .9, .35) forwards; }
+@keyframes depart {
+  0% { transform: translate(0, -14px); }
+  6% { transform: translate(-5px, -12px); } 10% { transform: translate(4px, -16px); }
+  14% { transform: translate(-5px, -13px); } 18% { transform: translate(4px, -15px); }
+  26% { transform: translate(-18px, -14px); }
+  100% { transform: translate(560px, -50px) scale(1.08); }
+}
+#rev-anim.go .d-eclair { animation: frappe 2.6s forwards; }
+@keyframes frappe {
+  0%, 52% { opacity: 0; }
+  54% { opacity: 1; } 58% { opacity: .2; } 62% { opacity: 1; } 100% { opacity: 1; }
+}
+#flash { position: absolute; inset: 0; z-index: 8; background: #fff; opacity: 0; pointer-events: none; }
+#flash.on { animation: flash 1.3s ease-out; }
+@keyframes flash { 0% { opacity: 0; } 20% { opacity: 1; } 55% { opacity: 1; } 100% { opacity: 0; } }
+
+.carte {
+  width: 100%;
+  padding: 14px 12px;
+  border: 2px solid var(--orange);
+  border-radius: 14px;
+  background: rgba(5, 7, 15, .78);
+  box-shadow: 0 0 16px rgba(255, 106, 26, .35);
+}
+.carte-titre { font-size: 13px; letter-spacing: 2px; font-weight: bold; color: var(--vert); text-shadow: 0 0 8px rgba(139, 224, 78, .6); }
+.carte-spectacle { font-size: 21px; font-weight: bold; line-height: 1.25; color: var(--orange); text-shadow: 0 0 10px rgba(255, 106, 26, .6); margin: 8px 0 6px; }
+.carte-lieu { font-size: 14px; color: var(--bleu); font-weight: bold; margin-bottom: 10px; }
+.carte .recap { border-top: 1px solid rgba(154, 163, 173, .4); padding-top: 8px; }
+.arrive-titre { font-size: 24px; font-weight: bold; color: var(--jaune); text-shadow: 0 0 12px rgba(255, 210, 63, .7); margin-top: 4px; }
+.rev-note { font-size: 14px; line-height: 1.35; color: var(--creme); opacity: .9; padding-bottom: 6px; }
+#rev-carte .scene-contenu > * { animation: monte .3s ease-out backwards; }
+#rev-carte .scene-contenu > *:nth-child(2) { animation-delay: .15s; }
+#rev-carte .scene-contenu > *:nth-child(3) { animation-delay: .3s; }
+#rev-carte .scene-contenu > *:nth-child(4) { animation-delay: .45s; }
+@keyframes monte { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.statut {
+  min-height: 46px;
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  border: 2px solid var(--acier);
+  border-radius: 10px;
+  background: var(--noir);
+  color: var(--jaune);
+  font-size: 15px;
+  font-weight: bold;
+  line-height: 1.3;
+  text-align: center;
+  text-shadow: 0 0 8px rgba(255, 210, 63, .5);
+}
+.statut.ok { color: var(--vert); border-color: var(--vert); text-shadow: 0 0 8px rgba(139, 224, 78, .6); }
+.statut.non { color: var(--orange); border-color: var(--orange); text-shadow: 0 0 8px rgba(255, 106, 26, .6); }
+.test-message {
+  width: 100%;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--jaune);
+  color: var(--nuit);
+  font-family: var(--police);
+  font-size: 12px;
+  font-weight: bold;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#confettis { position: absolute; inset: 0; z-index: 9; overflow: hidden; pointer-events: none; }
+#confettis span {
+  position: absolute;
+  top: -20px;
+  width: 9px; height: 14px;
+  border-radius: 2px;
+  animation: tombe 2.2s linear forwards;
+}
+@keyframes tombe {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translateY(105vh) rotate(540deg); opacity: 0; }
+}
+
+/* ---------- Fenêtre (indices, réussites, confirmations) ---------- */
+.modale {
+  position: absolute; inset: 0; z-index: 10;
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+  background: rgba(5, 7, 15, .82);
+  animation: apparait .2s;
+}
+.modale-boite {
+  --c: #29B6FF;
+  width: 100%;
+  max-width: 350px;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 20px 16px 16px;
+  border: 2px solid var(--c);
+  border-radius: 16px;
+  background: linear-gradient(#1B2340, #0A1230);
+  box-shadow: 0 0 26px rgba(0, 0, 0, .6), 0 0 14px var(--c);
+  text-align: center;
+}
+.modale-boite h2 { font-size: 22px; color: var(--c); text-shadow: 0 0 10px var(--c); margin-bottom: 12px; }
+.modale-boite p { font-size: 16px; line-height: 1.4; margin-bottom: 10px; overflow-wrap: anywhere; }
+.modale-boite p.num { text-align: left; padding-left: 8px; border-left: 3px solid var(--bleu); }
+.modale-boutons { margin-top: 16px; }
+
+/* ---------- Téléphone couché ---------- */
+#tourne {
+  display: none;
+  position: fixed; inset: 0; z-index: 20;
+  align-items: center; justify-content: center;
+  padding: 24px;
+  background: var(--nuit);
+  color: var(--jaune);
+  font-size: 18px; font-weight: bold; text-align: center;
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  #tourne { display: flex; }
+}
+
+/* ---------- Couleurs utilitaires (en dernier : elles priment sur les valeurs par défaut) ---------- */
+.c-orange { --c: #FF6A1A; --cf: rgba(255, 106, 26, .12); }
+.c-bleu   { --c: #29B6FF; --cf: rgba(41, 182, 255, .12); }
+.c-jaune  { --c: #FFD23F; --cf: rgba(255, 210, 63, .12); }
+.c-vert   { --c: #8BE04E; --cf: rgba(139, 224, 78, .12); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .d-eclair { opacity: .5; }
+  .hud-penalite.visible { opacity: 1; }
+}
+</style>
+<!-- Mise en page compacte pour les écrans courts (iPhone avec les barres de Safari, petits iPhone).
+     Feuille à part : en mode test, le script relève le seuil pour compenser le bandeau jaune. -->
+<style id="css-court" media="(max-height: 660px)">
+.hud { padding-top: calc(5px + env(safe-area-inset-top)); padding-bottom: 5px; }
+.etape { display: none; }
+.scene-contenu { padding-top: 8px; padding-bottom: 6px; gap: 4px; }
+.panneau { padding-top: 12px; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+.consigne { margin-bottom: 6px; }
+/* Afficheurs réduits, clavier sur 2 rangées (1 2 3 4 5 EFF / 6 7 8 9 0 OK). */
+.case { width: 44px; height: 50px; font-size: 32px; line-height: 45px; }
+.case:empty::after { left: 11px; right: 11px; bottom: 8px; }
+.clavier { grid-template-columns: repeat(6, 1fr); max-width: none; gap: 8px; }
+.clavier .btn { height: 50px; font-size: 20px; }
+.clavier .btn.mot { font-size: 14px; }
+.clavier .btn:nth-child(-n+5) { order: 1; }
+.clavier .btn:nth-child(10) { order: 2; }
+.clavier .btn:nth-child(n+6):nth-child(-n+9) { order: 3; }
+.clavier .btn:nth-child(11) { order: 4; }
+.clavier .btn:nth-child(12) { order: 5; }
+.m-aff { font-size: 32px; }
+.molette.mois .m-aff { font-size: 24px; }
+.panneau .message { margin-bottom: 6px; }
+.btn { min-height: 48px; }
+.btn.petit { min-height: 44px; }
+.statut { min-height: 40px; margin-bottom: 8px; }
+/* Carte finale resserrée : tout le récapitulatif tient sur une capture d'écran. */
+.arrive-titre { display: none; }
+.carte { padding: 10px 12px; }
+.carte-spectacle { font-size: 18px; margin: 4px 0; }
+.carte-lieu { font-size: 13px; margin-bottom: 6px; }
+.carte .recap div { padding: 2px 0; }
+/* Les pastilles 1 et B suffisent : plus de place pour la liste des séances. */
+#ecran-equipage .panneau .recap { display: none; }
+/* Écrans étroits (320 px) : touches de 44 px au moins. */
+@media (max-width: 350px) {
+  .panneau { padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right)); }
+  .clavier { gap: 5px; }
+  .hud { gap: 6px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Dégradés et lueurs partagés par tous les dessins -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="2" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3B4454"/>
+      <stop offset="1" stop-color="#1B202A"/>
+    </linearGradient>
+    <clipPath id="clip-parebrise"><rect x="40" y="96" width="310" height="36"/></clipPath>
+  </defs>
+</svg>
+
+<!-- Décor d'orage, cloné dans chaque scène « ciel » -->
+<template id="tpl-decor">
+  <svg class="d-nuages" viewBox="0 0 390 120" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <ellipse cx="78" cy="46" rx="133" ry="41" fill="#0B1538" opacity=".95"/>
+    <ellipse cx="242" cy="28" rx="164" ry="46" fill="#0B1538" opacity=".95"/>
+    <ellipse cx="359" cy="64" rx="101" ry="32" fill="#0B1538" opacity=".95"/>
+  </svg>
+  <svg class="d-eclair" viewBox="0 0 80 330" preserveAspectRatio="xMaxYMin meet" aria-hidden="true" focusable="false">
+    <polyline points="62,8 40,100 64,100 32,201 56,201 18,321" fill="none" stroke="#FFF6C2" stroke-width="4" stroke-linejoin="round" filter="url(#glow)"/>
+  </svg>
+  <svg class="d-grille" viewBox="0 0 390 124" preserveAspectRatio="none" aria-hidden="true" focusable="false"></svg>
+</template>
+
+<!-- La Chronomobile, clonée là où il y a un attribut data-chrono -->
+<template id="tpl-chrono">
+  <svg class="chrono-svg" viewBox="-40 136 790 240" aria-hidden="true" focusable="false">
+    <ellipse cx="410" cy="362" rx="300" ry="10" fill="#FF6A1A" opacity=".25" filter="url(#glow)"/>
+    <line class="trainee t1" x1="10" y1="250" x2="100" y2="250" stroke="#29B6FF" stroke-width="4" stroke-linecap="round" stroke-dasharray="26 12"/>
+    <line class="trainee t2" x1="-30" y1="272" x2="100" y2="272" stroke="#FF6A1A" stroke-width="4" stroke-linecap="round" stroke-dasharray="26 12"/>
+    <line class="trainee t3" x1="30" y1="294" x2="100" y2="294" stroke="#FFD23F" stroke-width="4" stroke-linecap="round" stroke-dasharray="26 12"/>
+    <path d="M130 310 L130 272 Q134 236 190 232 L610 232 Q688 236 700 282 L700 310 Z" fill="#16306E" stroke="#F4EBD0" stroke-width="3"/>
+    <path d="M250 232 Q268 148 400 148 Q522 148 560 232 Z" fill="#29B6FF" fill-opacity=".18" stroke="#29B6FF" stroke-width="3" filter="url(#soft)"/>
+    <line x1="400" y1="150" x2="400" y2="232" stroke="#29B6FF" stroke-width="2" opacity=".6"/>
+    <line x1="150" y1="258" x2="682" y2="258" stroke="#FF6A1A" stroke-width="3"/>
+    <circle cx="420" cy="284" r="19" fill="#0A1230" stroke="#8BE04E" stroke-width="2.5" filter="url(#soft)"/>
+    <line x1="420" y1="284" x2="420" y2="271" stroke="#8BE04E" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="420" y1="284" x2="430" y2="289" stroke="#8BE04E" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="600" y1="232" x2="620" y2="176" stroke="#FFD23F" stroke-width="3"/>
+    <ellipse cx="620" cy="166" rx="34" ry="10" fill="none" stroke="#FFD23F" stroke-width="4" filter="url(#glow)"/>
+    <ellipse cx="697" cy="276" rx="7" ry="13" fill="#FFD23F" filter="url(#glow)"/>
+    <rect x="132" y="268" width="8" height="26" rx="3" fill="#FF6A1A" filter="url(#glow)"/>
+    <circle cx="230" cy="312" r="44" fill="#0A0C12" stroke="#9AA3AD" stroke-width="4"/>
+    <circle cx="230" cy="312" r="22" fill="#9AA3AD" opacity=".85"/>
+    <circle cx="230" cy="312" r="6" fill="#0A0C12"/>
+    <circle cx="590" cy="312" r="44" fill="#0A0C12" stroke="#9AA3AD" stroke-width="4"/>
+    <circle cx="590" cy="312" r="22" fill="#9AA3AD" opacity=".85"/>
+    <circle cx="590" cy="312" r="6" fill="#0A0C12"/>
+  </svg>
+</template>
+
+<div id="app">
+
+  <header class="hud">
+    <div class="hud-chrono led" id="chrono" role="timer" aria-label="Chrono">00:00</div>
+    <span class="hud-penalite" id="penalite" aria-hidden="true"></span>
+    <span class="hud-espace"></span>
+    <button class="btn c-bleu" id="btn-indice" type="button" disabled>Indice</button>
+    <button class="hud-son coupe" id="btn-son" type="button" aria-label="Activer le son" aria-pressed="false">
+      <svg viewBox="0 0 26 26" aria-hidden="true" focusable="false">
+        <path class="corps" d="M4 10 h5 l6 -5 v16 l-6 -5 h-5 z" fill="#F4EBD0" opacity=".85"/>
+        <path class="onde" d="M18 9 q3 4 0 8 M21 6 q5 7 0 14" fill="none" stroke="#F4EBD0" stroke-width="1.8" stroke-linecap="round" opacity=".85"/>
+        <path class="barre" d="M18 9 l6 8 M24 9 l-6 8" fill="none" stroke="#FF6A1A" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </header>
+
+  <div class="bande-test" id="bande-test" hidden>
+    <span>MODE TEST : aucun envoi réel.</span>
+    <button id="btn-passer" type="button">Passer l'énigme</button>
+  </div>
+
+  <!-- ============ 0. ACCUEIL ============ -->
+  <section class="ecran" id="ecran-accueil" aria-labelledby="t-accueil">
+    <div class="scene ciel" data-eclair="droite">
+      <div class="scene-contenu">
+        <h1 class="titre-jeu" id="t-accueil">MISSION 2027</h1>
+        <p class="accueil-texte" id="accueil-texte"></p>
+        <div class="voiture-boite" data-chrono></div>
+      </div>
+    </div>
+    <div class="panneau">
+      <p class="a-remplir" id="a-remplir" hidden></p>
+      <p class="consigne discret">4 énigmes. 5 minutes. Le pop-corn n'est pas fourni.</p>
+      <button class="btn c-vert" id="btn-demarrer" type="button">Monter à bord</button>
+    </div>
+  </section>
+
+  <!-- ============ 1. LA PORTIÈRE (énigme 1) ============ -->
+  <section class="ecran" id="ecran-e1" aria-labelledby="t-e1">
+    <div class="scene ciel" data-eclair="droite">
+      <div class="scene-contenu">
+        <p class="etape">ÉNIGME 1/4</p>
+        <h2 class="titre" id="t-e1">LA PORTIÈRE</h2>
+        <p class="question" id="e1-question"></p>
+        <div class="afficheurs led" id="e1-cases" aria-label="Code saisi">
+          <span class="case"></span><span class="case"></span><span class="case"></span><span class="case"></span>
+        </div>
+        <div class="illus-boite">
+          <svg id="e1-porte" viewBox="0 0 390 150" role="img" aria-label="La portière de la Chronomobile, verrouillée par un code.">
+            <rect x="60" y="8" width="270" height="146" rx="18" fill="#05070F"/>
+            <g id="e1-lueur">
+              <ellipse cx="205" cy="104" rx="96" ry="44" fill="#FFD23F" opacity=".3" filter="url(#glow)"/>
+              <path d="M170 150 v-52 q0 -16 16 -16 h38 q16 0 16 16 v52 z" fill="#14245A" stroke="#29B6FF" stroke-width="2"/>
+            </g>
+            <g id="e1-battant">
+              <path d="M60 154 L60 50 Q64 12 110 8 L280 8 Q326 12 330 50 L330 154 Z" fill="#16306E" stroke="#F4EBD0" stroke-width="3"/>
+              <path d="M84 70 Q88 28 120 26 L270 26 Q302 28 306 70 Z" fill="#29B6FF" fill-opacity=".18" stroke="#29B6FF" stroke-width="2.5"/>
+              <rect x="252" y="94" width="56" height="10" rx="5" fill="#9AA3AD"/>
+              <rect x="80" y="84" width="112" height="42" rx="8" fill="#05070F" stroke="#9AA3AD" stroke-width="2"/>
+              <circle id="e1-voyant" cx="96" cy="105" r="6" fill="#FF6A1A" filter="url(#soft)"/>
+              <text id="e1-etat" x="108" y="109" font-family="'Courier New', ui-monospace, Menlo, monospace" font-size="11" font-weight="bold" fill="#FF6A1A">VERROUILLÉE</text>
+              <rect x="60" y="138" width="270" height="3" fill="#FF6A1A"/>
+            </g>
+          </svg>
+        </div>
+        <p class="message" id="e1-msg" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="panneau">
+      <div class="clavier" id="e1-clavier"></div>
+    </div>
+  </section>
+
+  <!-- ============ 2. LE COURANT (énigme 2) ============ -->
+  <section class="ecran" id="ecran-e2" aria-labelledby="t-e2">
+    <div class="scene cockpit eteint" id="e2-scene">
+      <div class="scene-contenu">
+        <p class="etape">ÉNIGME 2/4</p>
+        <h2 class="titre" id="t-e2">LE COURANT</h2>
+        <p class="question">Deux objets vont ensemble. Additionne leurs numéros.</p>
+        <div class="illus-boite">
+          <svg id="e2-objets" viewBox="0 0 390 150" role="group" aria-label="Cinq objets dans le cockpit éteint">
+            <g id="e2-plafonnier">
+              <ellipse cx="195" cy="0" rx="190" ry="60" fill="#FFD23F" opacity=".22" filter="url(#glow)"/>
+            </g>
+            <rect x="4" y="94" width="382" height="4" rx="2" fill="#3B4454"/>
+            <g class="objet2" data-id="lampe" tabindex="0" role="button" aria-label="Objet 1">
+              <rect x="0" y="0" width="78" height="150" fill="transparent"/>
+              <g class="dessin">
+                <path d="M30 22 L24 8 M39 20 L39 5 M48 22 L54 8" stroke="#FFD23F" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M20 46 L58 46 L52 28 L26 28 Z" fill="#FFD23F"/>
+                <rect x="26" y="46" width="26" height="46" rx="5" fill="#3B4454" stroke="#9AA3AD" stroke-width="2"/>
+                <rect x="35" y="58" width="8" height="13" rx="3" fill="#FF6A1A"/>
+              </g>
+              <rect class="plaque" x="17" y="106" width="44" height="34" rx="6" fill="#05070F" stroke-width="1.5"/>
+              <text class="num" x="39" y="131" font-family="'Courier New', ui-monospace, Menlo, monospace" font-size="24" font-weight="bold" text-anchor="middle">?</text>
+            </g>
+            <g class="objet2" data-id="fusible" tabindex="0" role="button" aria-label="Objet 2" transform="translate(78 0)">
+              <rect x="0" y="0" width="78" height="150" fill="transparent"/>
+              <g class="dessin">
+                <rect x="14" y="54" width="50" height="24" rx="6" fill="#29B6FF" fill-opacity=".15" stroke="#F4EBD0" stroke-width="2"/>
+                <rect x="9" y="51" width="14" height="30" rx="3" fill="#9AA3AD"/>
+                <rect x="55" y="51" width="14" height="30" rx="3" fill="#9AA3AD"/>
+                <polyline points="23,66 30,59 36,73 42,59 48,73 55,66" fill="none" stroke="#8BE04E" stroke-width="2.5" stroke-linejoin="round"/>
+              </g>
+              <rect class="plaque" x="17" y="106" width="44" height="34" rx="6" fill="#05070F" stroke-width="1.5"/>
+              <text class="num" x="39" y="131" font-family="'Courier New', ui-monospace, Menlo, monospace" font-size="24" font-weight="bold" text-anchor="middle">?</text>
+            </g>
+            <g class="objet2" data-id="popcorn" tabindex="0" role="button" aria-label="Objet 3" transform="translate(156 0)">
+              <rect x="0" y="0" width="78" height="150" fill="transparent"/>
+              <g class="dessin">
+                <circle cx="26" cy="42" r="7" fill="#FFF6C2" stroke="#E0B21E"/>
+                <circle cx="38" cy="35" r="8" fill="#FFF6C2" stroke="#E0B21E"/>
+                <circle cx="50" cy="41" r="7" fill="#FFF6C2" stroke="#E0B21E"/>
+                <circle cx="32" cy="46" r="5" fill="#FFF6C2" stroke="#E0B21E"/>
+                <circle cx="45" cy="47" r="5" fill="#FFF6C2" stroke="#E0B21E"/>
+                <path d="M19 48 L59 48 L53 92 L25 92 Z" fill="#F4EBD0"/>
+                <path d="M28 48 L31 92 M39 48 L39 92 M50 48 L47 92" stroke="#FF6A1A" stroke-width="5"/>
+              </g>
+              <rect class="plaque" x="17" y="106" width="44" height="34" rx="6" fill="#05070F" stroke-width="1.5"/>
+              <text class="num" x="39" y="131" font-family="'Courier New', ui-monospace, Menlo, monospace" font-size="24" font-weight="bold" text-anchor="middle">?</text>
+            </g>
+            <g class="objet2" data-id="boitier" tabindex="0" role="button" aria-label="Objet 4" transform="translate(234 0)">
+              <rect x="0" y="0" width="78" height="150" fill="transparent"/>
+              <g class="dessin">
+                <rect x="13" y="22" width="52" height="70" rx="5" fill="#1B202A" stroke="#9AA3AD" stroke-width="2.5"/>
+                <rect x="20" y="30" width="10" height="26" rx="2" fill="#8BE04E"/>
+                <rect x="34" y="30" width="10" height="26" rx="2" fill="none" stroke="#F4EBD0" stroke-width="1.5" stroke-dasharray="3 3"/>
+                <rect x="48" y="30" width="10" height="26" rx="2" fill="#8BE04E"/>
+                <path d="M41 62 l-8 13 h6 l-3 11 l10 -15 h-6 z" fill="#FFD23F"/>
+              </g>
+              <rect class="plaque" x="17" y="106" width="44" height="34" rx="6" fill="#05070F" stroke-width="1.5"/>
+              <text class="num" x="39" y="131" font-family="'Courier New', ui-monospace, Menlo, monospace" font-size="24" font-weight="bold" text-anchor="middle">?</text>
+            </g>
+            <g class="objet2" data-id="lunettes" tabindex="0" role="button" aria-label="Objet 5" transform="translate(312 0)">
+              <rect x="0" y="0" width="78" height="150" fill="transparent"/>
+              <g class="dessin">
+                <path d="M9 60 L3 50 M69 60 L75 50" stroke="#F4EBD0" stroke-width="2.5" stroke-linecap="round"/>
+                <rect x="8" y="56" width="28" height="24" rx="6" fill="#FF6A1A" fill-opacity=".8" stroke="#F4EBD0" stroke-width="2"/>
+                <rect x="42" y="56" width="28" height="24" rx="6" fill="#29B6FF" fill-opacity=".8" stroke="#F4EBD0" stroke-width="2"/>
+                <path d="M36 64 h6" stroke="#F4EBD0" stroke-width="2.5"/>
+              </g>
+              <rect class="plaque" x="17" y="106" width="44" height="34" rx="6" fill="#05070F" stroke-width="1.5"/>
+              <text class="num" x="39" y="131" font-family="'Courier New', ui-monospace, Menlo, monospace" font-size="24" font-weight="bold" text-anchor="middle">?</text>
+            </g>
+          </svg>
+        </div>
+        <div class="afficheurs led" id="e2-cases" aria-label="Total saisi">
+          <span class="case"></span><span class="case"></span>
+        </div>
+        <p class="message" id="e2-msg" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="panneau">
+      <div class="clavier" id="e2-clavier"></div>
+    </div>
+  </section>
+
+  <!-- ============ 3. LA DESTINATION (énigme 3) ============ -->
+  <section class="ecran" id="ecran-e3" aria-labelledby="t-e3">
+    <div class="scene cockpit">
+      <div class="scene-contenu">
+        <p class="etape">ÉNIGME 3/4</p>
+        <h2 class="titre" id="t-e3">LA DESTINATION</h2>
+        <p class="question">Quelle année ? Quel mois ? Fouille le cockpit.</p>
+        <div class="illus-boite">
+          <svg id="e3-cockpit" viewBox="0 50 390 278" role="group" aria-label="Le cockpit allumé">
+            <path d="M24 86 Q195 60 366 86 L350 132 L40 132 Z" fill="#14245A" stroke="#9AA3AD" stroke-width="3"/>
+            <g id="e3-grille" clip-path="url(#clip-parebrise)"></g>
+            <rect x="16" y="138" width="358" height="186" rx="14" fill="url(#metal)" stroke="#9AA3AD" stroke-width="2"/>
+            <g class="objet" data-objet="grille" tabindex="0" role="button" aria-label="Une marque dans la grille du sol">
+              <rect x="238" y="50" width="96" height="88" fill="transparent"/>
+              <circle class="halo" cx="286" cy="116" r="19"/>
+              <text class="chiffre" x="286" y="126" font-family="'Courier New', ui-monospace, Menlo, monospace" font-size="26" font-weight="bold" fill="#FF6A1A" text-anchor="middle">2</text>
+            </g>
+            <g class="objet" data-objet="cadran" tabindex="0" role="button" aria-label="Un cadran de jauge">
+              <rect x="17" y="139" width="118" height="92" fill="transparent"/>
+              <ellipse class="halo" cx="76" cy="185" rx="33" ry="42"/>
+              <g class="chiffre">
+                <ellipse cx="76" cy="185" rx="23" ry="32" fill="#070720" stroke="#29B6FF" stroke-width="5"/>
+                <line x1="76" y1="185" x2="87" y2="168" stroke="#F4EBD0" stroke-width="2" stroke-linecap="round"/>
+              </g>
+            </g>
+            <g class="objet" data-objet="autocollant" tabindex="0" role="button" aria-label="Un autocollant">
+              <rect x="136" y="139" width="118" height="92" fill="transparent"/>
+              <circle class="halo" cx="195" cy="185" r="41"/>
+              <g class="chiffre" transform="rotate(-8 195 185)">
+                <rect x="166" y="160" width="58" height="50" rx="10" fill="#FFD23F"/>
+                <path d="M212 160 h2 q10 0 10 10 v2 z" fill="#E0B21E"/>
+                <text x="195" y="198" font-family="'Courier New', ui-monospace, Menlo, monospace" font-size="34" font-weight="bold" fill="#0A1230" text-anchor="middle">2</text>
+              </g>
+            </g>
+            <g class="objet" data-objet="ticket" tabindex="0" role="button" aria-label="Un ticket de cinéma">
+              <rect x="255" y="139" width="118" height="92" fill="transparent"/>
+              <ellipse class="halo" cx="314" cy="185" rx="52" ry="36"/>
+              <g class="chiffre" transform="rotate(6 314 185)">
+                <rect x="272" y="161" width="84" height="48" rx="6" fill="#F3EBD3"/>
+                <line x1="296" y1="161" x2="296" y2="209" stroke="#9A927C" stroke-dasharray="4 4"/>
+                <text x="304" y="181" font-family="'Courier New', ui-monospace, Menlo, monospace" font-size="11" font-weight="bold" fill="#5A5340">CINÉ</text>
+                <text x="334" y="203" font-family="'Courier New', ui-monospace, Menlo, monospace" font-size="22" font-weight="bold" fill="#1E9E0A" text-anchor="middle">7</text>
+              </g>
+            </g>
+            <g class="objet" data-objet="calendrier" tabindex="0" role="button" aria-label="Un calendrier déchiré">
+              <rect x="17" y="232" width="118" height="91" fill="transparent"/>
+              <g class="papier">
+                <path d="M48 252 h56 v52 l-8 -5 l-8 5 l-8 -5 l-8 5 l-8 -5 l-8 5 l-8 -5 z" fill="#E8E8FF"/>
+                <rect x="48" y="252" width="56" height="12" fill="#FF6A1A"/>
+                <circle cx="60" cy="252" r="3" fill="#9AA3AD"/><circle cx="92" cy="252" r="3" fill="#9AA3AD"/>
+                <path d="M55 274 h7 M67 274 h7 M79 274 h7 M91 274 h7 M55 284 h7 M67 284 h7 M79 284 h7" stroke="#8E8EA8" stroke-width="4"/>
+              </g>
+            </g>
+            <g class="objet" data-objet="carte" tabindex="0" role="button" aria-label="Une carte postale">
+              <rect x="136" y="232" width="118" height="91" fill="transparent"/>
+              <g class="papier" transform="rotate(-5 195 277)">
+                <rect x="157" y="252" width="76" height="50" rx="4" fill="#CFE9FF" stroke="#FFFFFF" stroke-width="3"/>
+                <path d="M164 292 q12 -12 26 -8 h24 q8 2 12 8 z" fill="#5C7A99"/>
+                <path d="M186 284 a11 11 0 0 1 22 0 z" fill="#9AA3AD"/>
+                <path d="M161 296 q4 -4 9 0 t9 0 t9 0 t9 0 t9 0 t9 0 t9 0" fill="none" stroke="#29B6FF" stroke-width="1.5"/>
+                <rect x="215" y="256" width="13" height="15" fill="#FF6A1A"/>
+              </g>
+            </g>
+            <text id="e3-compteur" x="314" y="282" font-family="'Courier New', ui-monospace, Menlo, monospace" font-size="15" font-weight="bold" fill="#8BE04E" text-anchor="middle">0/4 trouvés</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+    <div class="panneau">
+      <div class="molettes led" id="e3-molettes"></div>
+      <p class="message" id="e3-msg" role="status" aria-live="polite"></p>
+      <button class="btn c-vert" id="e3-verrou" type="button">Verrouiller la destination</button>
+    </div>
+  </section>
+
+  <!-- ============ 4. LA SÉANCE ET L'ÉQUIPAGE ============ -->
+  <section class="ecran" id="ecran-equipage" aria-labelledby="t-eq">
+    <div class="scene cockpit">
+      <div class="scene-contenu defile" id="eq-liste">
+        <p class="etape">ÉQUIPAGE</p>
+        <h2 class="titre" id="t-eq">SÉANCE ET ÉQUIPAGE</h2>
+        <p class="question">Touche ta séance préférée, puis un plan B.</p>
+        <div id="eq-semaines" style="width:100%"></div>
+      </div>
+      <p class="suite" id="eq-suite" aria-hidden="true">▼ D'autres séances plus bas</p>
+    </div>
+    <div class="panneau">
+      <dl class="recap">
+        <div><dt>SÉANCE</dt><dd class="v1" id="eq-choix1"></dd></div>
+        <div><dt>PLAN B</dt><dd class="v2" id="eq-planb"></dd></div>
+      </dl>
+      <form id="eq-form" autocomplete="off" novalidate>
+        <label class="cache-visuel" for="eq-nom">Prénom de ton copilote</label>
+        <input class="champ" id="eq-nom" name="copilote" type="text" maxlength="30" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Prénom de ton copilote">
+      </form>
+      <p class="message" id="eq-msg" role="status" aria-live="polite" style="min-height:1.35em"></p>
+      <button class="btn c-vert" id="eq-valider" type="button" disabled>Valider l'équipage</button>
+    </div>
+  </section>
+
+  <!-- ============ 5. LE DÉCOLLAGE (énigme 4) ============ -->
+  <section class="ecran" id="ecran-decollage" aria-labelledby="t-dec">
+    <div class="scene ciel" data-eclair="gauche">
+      <div class="scene-contenu">
+        <p class="etape">ÉNIGME 4/4</p>
+        <h2 class="titre" id="t-dec">LE DÉCOLLAGE</h2>
+        <p class="question">3 poussées d'affilée, pile dans le vert. Un raté, et on repart de zéro.</p>
+        <div class="voiture-boite" data-chrono></div>
+        <p class="message" id="dec-msg" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="panneau">
+      <div class="jauge" aria-hidden="true">
+        <div class="jauge-piste" id="dec-piste">
+          <div class="jauge-zone" id="dec-zone"></div>
+          <div class="jauge-aiguille" id="dec-aiguille"></div>
+        </div>
+      </div>
+      <div class="points" id="dec-points" aria-hidden="true"><span></span><span></span><span></span></div>
+      <button class="lancer" id="dec-lancer" type="button">LANCER</button>
+    </div>
+  </section>
+
+  <!-- ============ 6. LA RÉVÉLATION ============ -->
+  <section class="ecran" id="ecran-revelation" aria-labelledby="t-rev">
+    <div class="scene ciel" id="rev-anim" data-eclair="droite">
+      <div class="scene-contenu">
+        <p class="etape">DÉPART</p>
+        <h2 class="titre">CAP SUR 2027</h2>
+        <div class="voiture-boite" data-chrono></div>
+      </div>
+    </div>
+    <div class="scene arrivee" id="rev-carte" hidden>
+      <svg class="d-etoiles" id="rev-etoiles" viewBox="0 0 390 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"></svg>
+      <div class="scene-contenu defile">
+        <h2 class="arrive-titre" id="t-rev">BIENVENUE EN 2027</h2>
+        <div class="carte">
+          <p class="carte-titre">DESTINATION VERROUILLÉE</p>
+          <p class="carte-spectacle">« Retour vers le Futur, le spectacle musical »</p>
+          <p class="carte-lieu">La Seine Musicale, Boulogne-Billancourt</p>
+          <dl class="recap">
+            <div><dt>SÉANCE</dt><dd class="v1" id="rev-seance"></dd></div>
+            <div><dt>PLAN B</dt><dd class="v2" id="rev-planb"></dd></div>
+            <div><dt>PILOTE</dt><dd>Léna</dd></div>
+            <div><dt>COPILOTE</dt><dd id="rev-copilote"></dd></div>
+            <div><dt>TEMPS</dt><dd id="rev-temps"></dd></div>
+          </dl>
+        </div>
+        <p class="rev-note" id="rev-note"></p>
+        <pre class="test-message" id="rev-test" hidden></pre>
+      </div>
+    </div>
+    <div class="panneau">
+      <p class="statut led" id="rev-statut" role="status" aria-live="polite"></p>
+      <button class="btn c-vert" id="rev-envoyer" type="button">Envoyer définitivement à Adrien</button>
+      <button class="btn c-orange petit" id="rev-rejouer" type="button">Rejouer</button>
+    </div>
+  </section>
+
+  <div class="modale" id="modale" role="dialog" aria-modal="true" aria-labelledby="modale-titre" hidden>
+    <div class="modale-boite" id="modale-boite">
+      <h2 id="modale-titre"></h2>
+      <div id="modale-corps"></div>
+      <div class="modale-boutons" id="modale-boutons"></div>
+    </div>
+  </div>
+
+  <div id="confettis" aria-hidden="true" hidden></div>
+  <div id="flash" aria-hidden="true"></div>
+</div>
+
+<div id="tourne">Redresse ton téléphone, pilote. La Chronomobile se conduit à la verticale.</div>
+
+<script>
+/* ==========================================================
+   RÉGLAGES : tout ce qu'il faut remplir ou modifier est ici.
+   ========================================================== */
+const CONFIG = {
+  WEB3FORMS_KEY: "834dd953-b359-4412-8ebc-45f87d5c7033",
+  ACCUEIL: "À REMPLIR : 2 phrases d'Adrien pour Léna",
+  ENIGME1: {
+    question: "À REMPLIR : question sur un souvenir de journée ciné",
+    code: "0000", // À REMPLIR : réponse à 4 chiffres
+    indices: ["À REMPLIR : indice 1", "À REMPLIR : indice 2"]
+  },
+  PENALITE_SECONDES: 20,
+  SESSIONS: [
+    "2027-09-23T20:00", "2027-09-24T20:00", "2027-09-25T15:00", "2027-09-25T20:00",
+    "2027-09-26T14:00", "2027-09-28T20:00", "2027-09-29T20:00", "2027-09-30T20:00",
+    "2027-10-01T20:00", "2027-10-02T15:00", "2027-10-02T20:00", "2027-10-03T14:00",
+    "2027-10-05T20:00", "2027-10-06T20:00", "2027-10-07T20:00", "2027-10-08T20:00",
+    "2027-10-09T15:00", "2027-10-09T20:00", "2027-10-10T14:00", "2027-10-10T19:00"
+  ]
+};
+
+(function () {
+  'use strict';
+
+  /* ---------- Outils de test : ?reset=1 et ?test=1 ---------- */
+  var CLE_JEU = 'mission2027', CLE_TEST = 'mission2027-test';
+  var params = new URLSearchParams(window.location.search);
+  if (params.get('reset') === '1') {
+    try { window.localStorage.removeItem(CLE_JEU); window.localStorage.removeItem(CLE_TEST); } catch (e) { /* stockage indisponible */ }
+    window.location.replace(window.location.pathname);
+    return;
+  }
+  // En mode test, la partie est rangée à part : elle ne touche jamais à la vraie.
+  var TEST = params.get('test') === '1';
+  var CLE = TEST ? CLE_TEST : CLE_JEU;
+
+  var PILOTE = 'Léna', DESTINATAIRE = 'Adrien';
+  var URL_ENVOI = 'https://api.web3forms.com/submit';
+  var OBJET_MAIL = 'Mission 2027 : Léna a choisi !';
+
+  /* ---------- Petits outils ---------- */
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+  function $(sel, racine) { return (racine || document).querySelector(sel); }
+  function $$(sel, racine) { return Array.prototype.slice.call((racine || document).querySelectorAll(sel)); }
+  function creer(balise, classe, texte) {
+    var e = document.createElement(balise);
+    if (classe) e.className = classe;
+    if (texte != null) e.textContent = texte;
+    return e;
+  }
+  function creerSvg(balise, attrs) {
+    var e = document.createElementNS(SVG_NS, balise);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    return e;
+  }
+  function vider(e) { while (e.firstChild) e.removeChild(e.firstChild); }
+  function deux(n) { return (n < 10 ? '0' : '') + n; }
+  function auHasard(liste) { return liste[Math.floor(Math.random() * liste.length)]; }
+  var MOUVEMENT_REDUIT = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  // Appui immédiat au doigt (pointerdown), avec repli clavier (click).
+  function appui(el, fn) {
+    var dernier = 0;
+    el.addEventListener('pointerdown', function (ev) {
+      if (ev.button) return;
+      dernier = Date.now();
+      fn(ev);
+    });
+    el.addEventListener('click', function (ev) {
+      if (Date.now() - dernier < 700) return;
+      fn(ev);
+    });
+  }
+  // Rend un groupe SVG utilisable comme un bouton (toucher, Entrée, Espace).
+  function cliquable(el, fn) {
+    // Pas de cadre de focus après un appui au doigt ou à la souris (il reste au clavier).
+    el.addEventListener('mousedown', function (ev) { ev.preventDefault(); });
+    el.addEventListener('click', fn);
+    el.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); fn(ev); }
+    });
+  }
+  function message(el, texte, genre) {
+    el.textContent = texte || '';
+    el.className = 'message' + (genre ? ' ' + genre : '');
+  }
+
+  /* ---------- Séances : découpage à la main, sans fuseau horaire ---------- */
+  var JOURS_COURTS = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
+  var MOIS_COURTS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+  var UN_JOUR = 86400000;
+
+  function decouper(brut) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(String(brut));
+    if (!m) return null;
+    var a = Number(m[1]), mo = Number(m[2]), j = Number(m[3]);
+    // Date.UTC + getUTCDay : le jour de la semaine ne dépend pas du fuseau du téléphone.
+    var utc = Date.UTC(a, mo - 1, j), jourSemaine = new Date(utc).getUTCDay();
+    return {
+      brut: String(brut), annee: a, mois: mo, jour: j, heure: Number(m[4]), minutes: m[5],
+      jourSemaine: jourSemaine, lundi: utc - ((jourSemaine + 6) % 7) * UN_JOUR
+    };
+  }
+  function numeroJour(s) { return s.jour === 1 ? '1er' : String(s.jour); }
+  // « Sam 25 sept. · 15h »
+  function formatSeance(brut) {
+    var s = decouper(brut);
+    if (!s) return brut ? String(brut) : '';
+    return JOURS_COURTS[s.jourSemaine] + ' ' + numeroJour(s) + ' ' + MOIS_COURTS[s.mois - 1] +
+      ' · ' + s.heure + 'h' + (s.minutes !== '00' ? s.minutes : '');
+  }
+  var SEANCES = CONFIG.SESSIONS.map(decouper).filter(Boolean);
+  function seanceConnue(brut) {
+    return !!brut && SEANCES.some(function (s) { return s.brut === brut; });
+  }
+
+  /* ---------- État complet de la partie, sauvegardé à chaque changement ---------- */
+  function partieNeuve() {
+    return {
+      ecran: 'accueil',
+      ms: 0,                 // chrono, pénalités comprises
+      erreurs: {},           // nombre d'erreurs par énigme
+      indices: {},           // nombre d'indices révélés par énigme
+      e2vus: [],             // objets touchés (énigme 2)
+      e3trouves: [],         // chiffres trouvés (énigme 3)
+      roues: [1, 9, 8, 6],   // molettes de l'année
+      mois: 0,               // molette du mois (0 = JAN)
+      choix1: '', planB: '', // séances choisies
+      copilote: '',
+      fini: false,           // l'animation de départ a été vue
+      echec: false           // l'envoi a échoué 3 fois
+    };
+  }
+  var etat = partieNeuve();
+  etat.son = false;          // son coupé par défaut
+  etat.envoye = false;       // envoi réussi : définitif
+  etat.recap = null;         // ce qui a été envoyé
+  etat.plaisir = false;      // partie rejouée après l'envoi
+
+  function lireSauvegarde() {
+    var brut = null, s = null;
+    try { brut = window.localStorage.getItem(CLE); } catch (e) { return; }
+    if (!brut) return;
+    try { s = JSON.parse(brut); } catch (e) { return; }
+    if (!s || typeof s !== 'object') return;
+    var nb = function (v, d) { return typeof v === 'number' && isFinite(v) && v >= 0 ? v : d; };
+    var compteurs = function (o) {
+      var r = {};
+      if (o && typeof o === 'object') ['e1', 'e2', 'e3', 'decollage'].forEach(function (k) { if (nb(o[k], 0)) r[k] = Math.floor(o[k]); });
+      return r;
+    };
+    var liste = function (v, permis) {
+      return Array.isArray(v) ? v.filter(function (x, i) { return permis.indexOf(x) !== -1 && v.indexOf(x) === i; }) : [];
+    };
+    etat.ecran = typeof s.ecran === 'string' ? s.ecran : 'accueil';
+    etat.ms = nb(s.ms, 0);
+    etat.erreurs = compteurs(s.erreurs);
+    etat.indices = compteurs(s.indices);
+    etat.e2vus = liste(s.e2vus, ['lampe', 'fusible', 'popcorn', 'boitier', 'lunettes']);
+    etat.e3trouves = liste(s.e3trouves, ['grille', 'cadran', 'autocollant', 'ticket']);
+    if (Array.isArray(s.roues) && s.roues.length === 4) etat.roues = s.roues.map(function (v) { return Math.floor(nb(v, 0)) % 10; });
+    etat.mois = Math.floor(nb(s.mois, 0)) % 12;
+    etat.choix1 = seanceConnue(s.choix1) ? s.choix1 : '';
+    etat.planB = seanceConnue(s.planB) && s.planB !== etat.choix1 ? s.planB : '';
+    etat.copilote = typeof s.copilote === 'string' ? nettoyerPrenom(s.copilote) : '';
+    etat.fini = s.fini === true;
+    etat.echec = s.echec === true;
+    etat.son = s.son === true;
+    etat.plaisir = s.plaisir === true;
+    if (s.envoye === true && s.recap && typeof s.recap === 'object') {
+      etat.envoye = true;
+      etat.recap = {
+        seance: String(s.recap.seance || ''), planB: String(s.recap.planB || ''),
+        copilote: String(s.recap.copilote || '').slice(0, 30), temps: String(s.recap.temps || ''),
+        envoyeLe: String(s.recap.envoyeLe || '')
+      };
+    }
+  }
+  function sauver() {
+    etat.ms = Math.round(chrono.ms);
+    try { window.localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) { /* stockage plein ou interdit : on joue sans */ }
+  }
+  // 30 caractères maximum, espaces superflus retirés.
+  function nettoyerPrenom(v) { return String(v).replace(/\s+/g, ' ').trim().slice(0, 30).trim(); }
+  function equipageComplet() {
+    return seanceConnue(etat.choix1) && seanceConnue(etat.planB) && etat.choix1 !== etat.planB && !!etat.copilote;
+  }
+  // Remet la partie à zéro. Le son et l'envoi déjà fait sont conservés.
+  function remettreAZero() {
+    var neuf = partieNeuve();
+    for (var k in neuf) etat[k] = neuf[k];
+    chrono.ms = 0;
+    majChrono();
+  }
+
+  /* ---------- Chrono : temps écoulé, seulement quand la page est visible ---------- */
+  var chrono = { ms: 0, actif: false, dernier: performance.now(), seconde: -1 };
+  var elChrono = $('#chrono');
+  function formatTemps(ms) {
+    var s = Math.min(Math.floor(ms / 1000), 99 * 60 + 59);
+    return deux(Math.floor(s / 60)) + ':' + deux(s % 60);
+  }
+  function majChrono() { elChrono.textContent = formatTemps(chrono.ms); }
+  setInterval(function () {
+    var t = performance.now(), dt = t - chrono.dernier;
+    chrono.dernier = t;
+    // Un écart trop long = page en veille : on ne le compte pas.
+    if (!chrono.actif || document.hidden || dt >= 1500) return;
+    chrono.ms += dt;
+    var s = Math.floor(chrono.ms / 1000);
+    if (s !== chrono.seconde) { chrono.seconde = s; majChrono(); sauver(); }
+  }, 250);
+  document.addEventListener('visibilitychange', function () {
+    chrono.dernier = performance.now();
+    if (document.hidden) sauver();
+  });
+  window.addEventListener('pagehide', sauver);
+
+  var minuteriePenalite = 0;
+  function penalite() {
+    chrono.ms += CONFIG.PENALITE_SECONDES * 1000;
+    majChrono();
+    var p = $('#penalite');
+    p.textContent = '+' + CONFIG.PENALITE_SECONDES + ' s';
+    p.classList.remove('visible');
+    void p.offsetWidth;
+    p.classList.add('visible');
+    clearTimeout(minuteriePenalite);
+    minuteriePenalite = setTimeout(function () { p.classList.remove('visible'); }, 1400);
+  }
+
+  /* ---------- Sons : bips synthétisés, coupés par défaut ---------- */
+  var son = (function () {
+    var ctx = null;
+    function reveiller() {
+      if (!etat.son) return;
+      if (!ctx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) { try { ctx = new AC(); } catch (e) { ctx = null; } }
+      }
+      if (ctx && ctx.state === 'suspended') { try { ctx.resume(); } catch (e) { /* tant pis */ } }
+    }
+    function note(freq, debut, duree, type, volume, freqFin) {
+      if (!etat.son || !ctx) return;
+      try {
+        var t = ctx.currentTime + (debut || 0);
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = type || 'square';
+        o.frequency.setValueAtTime(freq, t);
+        if (freqFin) o.frequency.exponentialRampToValueAtTime(freqFin, t + duree);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(volume || 0.07, t + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + duree);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(t); o.stop(t + duree + 0.03);
+      } catch (e) { /* le son est un bonus */ }
+    }
+    return {
+      reveiller: reveiller,
+      touche: function () { note(520, 0, 0.06, 'square', 0.05); },
+      clic: function () { note(380, 0, 0.05, 'triangle', 0.08); },
+      erreur: function () { note(150, 0, 0.25, 'sawtooth', 0.08, 90); },
+      ok: function () { note(523, 0, 0.1); note(659, 0.09, 0.1); note(784, 0.18, 0.18); },
+      trouve: function () { note(784, 0, 0.07); note(1047, 0.07, 0.12); },
+      victoire: function () { [523, 659, 784, 1047, 784, 1047].forEach(function (f, i) { note(f, i * 0.12, 0.16); }); },
+      depart: function () { note(90, 0, 2.4, 'sawtooth', 0.08, 1500); }
+    };
+  })();
+  // Sur iPhone, le son ne se débloque que sur un vrai geste (fin de toucher ou clic).
+  ['pointerdown', 'touchend', 'click', 'keydown'].forEach(function (type) {
+    document.addEventListener(type, son.reveiller, true);
+  });
+  // Nécessaire sur iPhone pour que :active réagisse.
+  document.addEventListener('touchstart', function () {}, { passive: true });
+
+  var btnSon = $('#btn-son');
+  function majBoutonSon() {
+    btnSon.classList.toggle('coupe', !etat.son);
+    btnSon.setAttribute('aria-pressed', etat.son ? 'true' : 'false');
+    btnSon.setAttribute('aria-label', etat.son ? 'Couper le son' : 'Activer le son');
+  }
+  btnSon.addEventListener('click', function () {
+    etat.son = !etat.son;
+    majBoutonSon();
+    sauver();
+    if (etat.son) { son.reveiller(); son.ok(); }
+  });
+
+  /* ---------- Fenêtre (indices, réussites, confirmations) ---------- */
+  var elModale = $('#modale');
+  var modaleOuverte = false;
+  function fermerModale() { elModale.hidden = true; modaleOuverte = false; }
+  // options : { titre, couleur, lignes: [texte | {texte, classe}], boutons: [{texte, couleur, action}] }
+  // Tous les textes passent par textContent, y compris le prénom saisi.
+  function ouvrirModale(o) {
+    $('#modale-boite').className = 'modale-boite c-' + (o.couleur || 'bleu');
+    $('#modale-titre').textContent = o.titre;
+    var corps = $('#modale-corps'), zone = $('#modale-boutons');
+    vider(corps); vider(zone);
+    (o.lignes || []).forEach(function (l) {
+      var estObjet = typeof l === 'object';
+      corps.appendChild(creer('p', estObjet ? l.classe : '', estObjet ? l.texte : l));
+    });
+    var premier = null;
+    (o.boutons || []).forEach(function (b) {
+      var btn = creer('button', 'btn c-' + (b.couleur || 'vert'), b.texte);
+      btn.type = 'button';
+      btn.addEventListener('click', function () {
+        son.clic();
+        fermerModale();
+        if (b.action) b.action();
+      });
+      zone.appendChild(btn);
+      if (!premier) premier = btn;
+    });
+    elModale.hidden = false;
+    modaleOuverte = true;
+    if (premier) { try { premier.focus({ preventScroll: true }); } catch (e) { /* vieux navigateur */ } }
+  }
+
+  /* ---------- Erreurs, indices, solution ---------- */
+  var SEUIL_SOLUTION = 4;
+  var btnIndice = $('#btn-indice');
+  function enigmeEnCours() {
+    var ec = ECRANS[etat.ecran];
+    return ec && ec.enigme && !ec.enigme.resolue() ? ec.enigme : null;
+  }
+  function majIndice() { btnIndice.disabled = !enigmeEnCours(); }
+  function nbErreurs() { return etat.erreurs[etat.ecran] || 0; }
+
+  // Chaque erreur : pénalité au chrono. À la 4e, on propose la solution.
+  function erreur() {
+    var cle = etat.ecran;
+    etat.erreurs[cle] = (etat.erreurs[cle] || 0) + 1;
+    penalite();
+    sauver();
+    if (etat.erreurs[cle] === SEUIL_SOLUTION) {
+      setTimeout(function () {
+        if (etat.ecran !== cle || modaleOuverte || !enigmeEnCours()) return;
+        ouvrirModale({
+          titre: '4 ERREURS', couleur: 'jaune',
+          lignes: ['Ça arrive aux meilleures pilotes.', 'Tu veux voir la solution ?'],
+          boutons: [
+            { texte: 'Voir la solution', couleur: 'jaune', action: voirSolution },
+            { texte: 'Non, je m\'accroche', couleur: 'orange' }
+          ]
+        });
+      }, 900);
+    }
+  }
+  function voirSolution() {
+    var en = enigmeEnCours();
+    if (!en) return;
+    var sol = en.solution();
+    ouvrirModale({
+      titre: 'SOLUTION', couleur: 'jaune', lignes: sol.lignes,
+      boutons: [{ texte: sol.bouton || 'Compris', couleur: 'jaune', action: sol.action }]
+    });
+  }
+  // Le bouton « Indice » révèle l'indice suivant (2 niveaux par énigme).
+  function ouvrirIndices(suivant) {
+    var en = enigmeEnCours();
+    if (!en) return;
+    var cle = etat.ecran, liste = en.indices(), vus = etat.indices[cle] || 0;
+    if ((suivant || !vus) && vus < liste.length) { vus++; etat.indices[cle] = vus; sauver(); }
+    var lignes = liste.slice(0, vus).map(function (t, i) { return { texte: (i + 1) + '. ' + t, classe: 'num' }; });
+    var boutons = [];
+    if (vus < liste.length) {
+      boutons.push({ texte: 'Indice suivant', couleur: 'bleu', action: function () { ouvrirIndices(true); } });
+    } else if (nbErreurs() >= SEUIL_SOLUTION) {
+      boutons.push({ texte: 'Voir la solution', couleur: 'jaune', action: voirSolution });
+    } else {
+      lignes.push('Je n\'ai plus d\'indice. Après 4 erreurs, je te montre la solution.');
+    }
+    boutons.push({ texte: 'Fermer', couleur: 'orange' });
+    ouvrirModale({ titre: 'INDICE', couleur: 'bleu', lignes: lignes, boutons: boutons });
+  }
+  btnIndice.addEventListener('click', function () { son.clic(); ouvrirIndices(false); });
+
+  /* ---------- Clavier numérique à l'écran (énigmes 1 et 2) ---------- */
+  // o : { ecran, clavier, cases, msg, incomplet, valider(saisie) -> true si c'est la bonne réponse }
+  function creerPave(o) {
+    var saisie = '', bloque = false, cases = $$('.case', o.cases), n = cases.length;
+    function afficher() { cases.forEach(function (c, i) { c.textContent = saisie.charAt(i); }); }
+    function chiffre(c) {
+      if (bloque || saisie.length >= n) return;
+      if (!saisie) o.cases.classList.remove('secoue');
+      saisie += c;
+      son.touche();
+      afficher();
+    }
+    function effacerUn() {
+      if (bloque) return;
+      saisie = saisie.slice(0, -1);
+      son.touche();
+      afficher();
+    }
+    function valider() {
+      if (bloque) return;
+      if (saisie.length < n) {
+        // Saisie incomplète : simple rappel, pas de pénalité.
+        son.erreur();
+        message(o.msg, o.incomplet, 'non');
+        return;
+      }
+      if (o.valider(saisie)) {
+        bloque = true;
+        o.cases.classList.add('gagne');
+        return;
+      }
+      o.cases.classList.remove('secoue');
+      void o.cases.offsetWidth;
+      o.cases.classList.add('secoue');
+      saisie = '';
+      setTimeout(afficher, 320);
+    }
+    ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'EFF', '0', 'OK'].forEach(function (t) {
+      var b = creer('button', 'btn', t);
+      b.type = 'button';
+      if (t === 'EFF') { b.className = 'btn c-jaune mot'; b.setAttribute('aria-label', 'Effacer'); appui(b, effacerUn); }
+      else if (t === 'OK') { b.className = 'btn c-vert mot'; b.setAttribute('aria-label', 'Valider'); appui(b, valider); }
+      else appui(b, function () { chiffre(t); });
+      o.clavier.appendChild(b);
+    });
+    document.addEventListener('keydown', function (ev) {
+      if (etat.ecran !== o.ecran || modaleOuverte) return;
+      if (/^[0-9]$/.test(ev.key)) chiffre(ev.key);
+      else if (ev.key === 'Backspace') effacerUn();
+      else if (ev.key === 'Enter') { ev.preventDefault(); valider(); }
+    });
+    return {
+      remettre: function () {
+        saisie = ''; bloque = false;
+        o.cases.classList.remove('gagne', 'secoue');
+        afficher();
+      }
+    };
+  }
+
+  /* ---------- Décors ---------- */
+  // Grille en perspective, comme sur les planches.
+  function dessinerGrille(cible, x0, x1, haut, bas, couleur, opacite) {
+    var g = creerSvg('g', { stroke: couleur, 'stroke-width': 1.2, opacity: opacite, fill: 'none' });
+    var i, milieu = (x0 + x1) / 2, largeur = x1 - x0;
+    for (i = 0; i <= 9; i++) {
+      var y = haut + (bas - haut) * Math.pow(i / 9, 2);
+      g.appendChild(creerSvg('line', { x1: x0, y1: y, x2: x1, y2: y }));
+    }
+    for (i = -8; i <= 8; i++) {
+      g.appendChild(creerSvg('line', { x1: milieu + i * 6, y1: haut, x2: milieu + i * largeur * 0.2, y2: bas }));
+    }
+    cible.appendChild(g);
+  }
+  function poserDecors() {
+    var tplDecor = $('#tpl-decor'), tplChrono = $('#tpl-chrono');
+    $$('.scene.ciel').forEach(function (scene) {
+      var copie = tplDecor.content.cloneNode(true);
+      dessinerGrille($('.d-grille', copie), 0, 390, 0, 124, '#29B6FF', 0.3);
+      scene.insertBefore(copie, scene.firstChild);
+    });
+    $$('[data-chrono]').forEach(function (boite) { boite.appendChild(tplChrono.content.cloneNode(true)); });
+    dessinerGrille($('#e3-grille'), 40, 350, 96, 132, '#FF6A1A', 0.4);
+    // Étoiles de l'arrivée (positions fixes, pseudo-aléatoires).
+    var ciel = $('#rev-etoiles'), graine = 7;
+    function alea() { graine = (graine * 16807) % 2147483647; return graine / 2147483647; }
+    for (var i = 0; i < 46; i++) {
+      ciel.appendChild(creerSvg('circle', {
+        cx: (alea() * 390).toFixed(1), cy: (alea() * 380).toFixed(1), r: (0.6 + alea() * 1.3).toFixed(1),
+        fill: i % 7 === 0 ? '#FFD23F' : '#F4EBD0', opacity: (0.35 + alea() * 0.6).toFixed(2)
+      }));
+    }
+  }
+
+  /* ---------- Navigation : un seul écran visible à la fois ---------- */
+  var ECRANS = {};
+  var CHRONO_TOURNE = { e1: true, e2: true, e3: true, equipage: true, decollage: true };
+  function aller(nom) {
+    var ancien = ECRANS[etat.ecran];
+    if (ancien && ancien.sortir) ancien.sortir();
+    fermerModale();
+    $$('.ecran').forEach(function (e) { e.classList.remove('actif'); });
+    etat.ecran = nom;
+    $('#ecran-' + nom).classList.add('actif');
+    chrono.actif = !!CHRONO_TOURNE[nom];
+    chrono.dernier = performance.now();
+    majChrono();
+    window.scrollTo(0, 0);
+    ECRANS[nom].entrer();
+    majIndice();
+    $('#btn-passer').disabled = !ECRANS[nom].enigme;
+    sauver();
+  }
+
+  /* ==========================================================
+     0. ACCUEIL
+     ========================================================== */
+  ECRANS.accueil = {
+    entrer: function () {
+      $('#accueil-texte').textContent = CONFIG.ACCUEIL;
+      // Rappel pour Adrien, visible seulement en mode test.
+      var manque = [CONFIG.ACCUEIL, CONFIG.ENIGME1.question].concat(CONFIG.ENIGME1.indices)
+        .some(function (t) { return /^À REMPLIR/.test(String(t)); });
+      var codeOk = /^\d{4}$/.test(String(CONFIG.ENIGME1.code));
+      var note = $('#a-remplir');
+      note.hidden = !(TEST && (manque || !codeOk));
+      note.textContent = codeOk ? 'CONFIG : il reste des textes « À REMPLIR ».' : 'CONFIG : ENIGME1.code doit faire 4 chiffres, entre guillemets.';
+    }
+  };
+  $('#btn-demarrer').addEventListener('click', function () {
+    son.ok();
+    aller('e1');   // le chrono démarre ici
+  });
+
+  /* ==========================================================
+     1. LA PORTIÈRE (énigme 1)
+     Question, code et indices viennent de CONFIG.ENIGME1.
+     ========================================================== */
+  var e1 = (function () {
+    var CODE = String(CONFIG.ENIGME1.code);
+    var CODE_VALIDE = /^\d{4}$/.test(CODE);   // le clavier ne saisit que 4 chiffres
+    var resolu = false, msg = $('#e1-msg'), porte = $('#e1-porte');
+    var RATES = [
+      'Raté. La portière fait la tête.',
+      'Non. Même l\'ouvreuse du ciné était plus souple.',
+      'Toujours pas. Fouille dans tes souvenirs.'
+    ];
+    function voyant(couleur, texte) {
+      $('#e1-voyant').setAttribute('fill', couleur);
+      $('#e1-etat').setAttribute('fill', couleur);
+      $('#e1-etat').textContent = texte;
+    }
+    var pave = creerPave({
+      ecran: 'e1', clavier: $('#e1-clavier'), cases: $('#e1-cases'), msg: msg,
+      incomplet: 'Il faut 4 chiffres. La portière est tatillonne.',
+      valider: function (saisie) {
+        if (saisie !== CODE) {
+          son.erreur();
+          message(msg, auHasard(RATES), 'non');
+          erreur();
+          return false;
+        }
+        // Bon code : la portière s'ouvre.
+        resolu = true;
+        porte.classList.add('ouverte');
+        voyant('#8BE04E', 'OUVERTE');
+        majIndice();
+        son.ok();
+        message(msg, 'CLAC ! Code accepté.', 'ok');
+        setTimeout(function () {
+          if (etat.ecran !== 'e1') return;
+          ouvrirModale({
+            titre: 'CLAC !', couleur: 'vert',
+            lignes: ['La portière s\'ouvre.', 'Dedans, il fait noir comme dans une salle avant le film.'],
+            boutons: [{ texte: 'S\'installer', action: function () { aller('e2'); } }]
+          });
+        }, 500);
+        return true;
+      }
+    });
+    return {
+      entrer: function () {
+        resolu = false;
+        porte.classList.remove('ouverte');
+        voyant('#FF6A1A', 'VERROUILLÉE');
+        $('#e1-question').textContent = CONFIG.ENIGME1.question;
+        pave.remettre();
+        message(msg, '');
+      },
+      enigme: {
+        resolue: function () { return resolu; },
+        indices: function () { return CONFIG.ENIGME1.indices.slice(0, 2).map(String); },
+        solution: function () {
+          // Code mal réglé dans CONFIG : on ne laisse pas la pilote coincée dehors.
+          if (!CODE_VALIDE) return { lignes: ['La serrure est cassée.', 'Passe par la fenêtre, personne ne regarde.'], bouton: 'Entrer', action: function () { aller('e2'); } };
+          return { lignes: ['Le code est ' + CODE + '.', 'Tape-le. On ne dira rien à ' + DESTINATAIRE + '.'] };
+        },
+        passer: function () { aller('e2'); }
+      }
+    };
+  })();
+  ECRANS.e1 = e1;
+
+  /* ==========================================================
+     2. LE COURANT (énigme 2)
+     5 objets numérotés. Deux vont ensemble : le fusible (14) et le
+     boîtier à fusibles (23). Seule réponse valide : 37.
+     ========================================================== */
+  var e2 = (function () {
+    var OBJETS = {
+      lampe: { nom: 'Lampe torche', n: 8 },
+      fusible: { nom: 'Fusible', n: 14 },
+      popcorn: { nom: 'Seau de pop-corn', n: 19 },
+      boitier: { nom: 'Boîtier à fusibles', n: 23 },
+      lunettes: { nom: 'Lunettes 3D', n: 31 }
+    };
+    var REPONSE = 37;
+    // Une réplique pour chaque autre somme possible entre deux objets.
+    var REPLIQUES = {
+      22: 'La lampe éclaire le fusible. Il est très joli. Toujours pas de courant.',        // 8 + 14
+      27: 'La lampe éclaire très bien le pop-corn. Mais toujours pas de courant.',          // 8 + 19
+      31: 'Tu vois enfin le boîtier, bravo. Il lui manque toujours quelque chose.',         // 8 + 23
+      39: 'Lampe torche et lunettes 3D : te voilà éblouie en relief. Pas de courant.',      // 8 + 31
+      33: 'Un fusible dans le pop-corn. Croustillant, mais pas conducteur.',                // 14 + 19
+      45: 'Un fusible en 3D, c\'est beau. Ça n\'allume rien.',                              // 14 + 31
+      42: 'Du pop-corn dans le boîtier à fusibles. Ça sent bon. Ça grésille. Mauvaise idée.', // 19 + 23
+      50: 'Pop-corn et lunettes 3D : la séance est prête. Mais l\'écran reste noir.',       // 19 + 31
+      54: 'Le boîtier en relief, magnifique. Il est toujours vide.'                         // 23 + 31
+    };
+    var SEULS = [8, 14, 19, 23];
+    var resolu = false, scene = $('#e2-scene'), msg = $('#e2-msg');
+    var groupes = $$('#e2-objets .objet2');
+
+    function majObjets() {
+      groupes.forEach(function (g, i) {
+        var id = g.getAttribute('data-id'), o = OBJETS[id], vu = etat.e2vus.indexOf(id) !== -1 || resolu;
+        g.classList.toggle('vu', vu);
+        $('.num', g).textContent = vu ? o.n : '?';
+        g.setAttribute('aria-label', vu ? o.nom + ', numéro ' + o.n : 'Objet ' + (i + 1));
+      });
+    }
+    // Chaque objet touché révèle son nom et son numéro.
+    groupes.forEach(function (g) {
+      cliquable(g, function () {
+        var id = g.getAttribute('data-id'), o = OBJETS[id];
+        if (etat.e2vus.indexOf(id) === -1) { etat.e2vus.push(id); sauver(); }
+        son.trouve();
+        majObjets();
+        message(msg, o.nom + ' : numéro ' + o.n + '.');
+      });
+    });
+    var pave = creerPave({
+      ecran: 'e2', clavier: $('#e2-clavier'), cases: $('#e2-cases'), msg: msg,
+      incomplet: 'Il faut 2 chiffres. Un total, pas un demi-total.',
+      valider: function (saisie) {
+        var n = Number(saisie);
+        if (n !== REPONSE) {
+          son.erreur();
+          var texte = REPLIQUES[n];
+          if (!texte) texte = SEULS.indexOf(n) !== -1 ? 'Ça, c\'est un seul objet. Il en faut deux.' : 'Ce total ne correspond à aucune paire. Recompte.';
+          message(msg, texte, 'non');
+          erreur();
+          return false;
+        }
+        // Réussite : le cockpit s'allume.
+        resolu = true;
+        scene.classList.remove('eteint');
+        majObjets();
+        majIndice();
+        son.ok();
+        message(msg, 'CLIC. Le fusible est dans le boîtier. Lumière !', 'ok');
+        setTimeout(function () {
+          if (etat.ecran !== 'e2') return;
+          ouvrirModale({
+            titre: 'LUMIÈRE !', couleur: 'vert',
+            lignes: ['Le cockpit s\'allume, comme la salle à la fin du générique.', 'Sauf que là, le film n\'a pas commencé.'],
+            boutons: [{ texte: 'Régler la destination', action: function () { aller('e3'); } }]
+          });
+        }, 600);
+        return true;
+      }
+    });
+    return {
+      entrer: function () {
+        resolu = false;
+        scene.classList.add('eteint');
+        pave.remettre();
+        majObjets();
+        message(msg, 'Il fait noir. Touche les objets pour voir ce que c\'est.');
+      },
+      enigme: {
+        resolue: function () { return resolu; },
+        indices: function () {
+          return [
+            'L\'un de ces objets est fait pour aller dans un autre.',
+            'Un fusible, ça se range dans un boîtier à fusibles. Additionne leurs deux numéros.'
+          ];
+        },
+        solution: function () { return { lignes: ['Le fusible (14) va dans le boîtier à fusibles (23).', '14 + 23 = 37.'] }; },
+        passer: function () { aller('e3'); }
+      }
+    };
+  })();
+  ECRANS.e2 = e2;
+
+  /* ==========================================================
+     3. LA DESTINATION (énigme 3)
+     4 chiffres cachés, chacun de la couleur de sa molette :
+     orange 2, bleu 0, jaune 2, vert 7. Le mois : SEP ou OCT.
+     ========================================================== */
+  var e3 = (function () {
+    var ANNEE = [2, 0, 2, 7];
+    var COULEURS = ['orange', 'bleu', 'jaune', 'vert'];
+    var MOIS = ['JAN', 'FÉV', 'MAR', 'AVR', 'MAI', 'JUN', 'JUL', 'AOÛ', 'SEP', 'OCT', 'NOV', 'DÉC'];
+    var MOIS_VALIDES = [8, 9];   // SEP, OCT
+    var OBJETS = {
+      grille: { chiffre: true, texte: 'Un 2 orange, caché dans la grille du sol.' },
+      cadran: { chiffre: true, texte: 'Ce cadran de jauge… mais oui, c\'est un 0 bleu !' },
+      autocollant: { chiffre: true, texte: 'Un autocollant jaune. Avec un 2 dessus.' },
+      ticket: { chiffre: true, texte: 'Un vieux ticket de ciné. Un 7 vert. Il sent encore le pop-corn.' },
+      calendrier: { chiffre: false, texte: 'Calendrier déchiré : « Après la rentrée, avant Halloween. »' },
+      carte: { chiffre: false, texte: 'Carte postale : « Une île sur la Seine où la musique a remplacé une usine. »' }
+    };
+    var resolu = false, msg = $('#e3-msg'), compteur = $('#e3-compteur'), afficheurs = [], affMois;
+    var groupes = $$('#e3-cockpit .objet');
+
+    // 4 molettes de chiffres bordées de leur couleur, puis la molette du mois.
+    var boite = $('#e3-molettes');
+    function creerMolette(classe, nom, surTour) {
+      var m = creer('div', 'molette ' + classe);
+      var plus = creer('button', '', '+'), aff = creer('div', 'm-aff', ''), moins = creer('button', '', '−');
+      plus.type = 'button'; moins.type = 'button';
+      plus.setAttribute('aria-label', nom + ' : suivant');
+      moins.setAttribute('aria-label', nom + ' : précédent');
+      aff.setAttribute('aria-label', nom);
+      appui(plus, function () { surTour(1); });
+      appui(moins, function () { surTour(-1); });
+      m.appendChild(plus); m.appendChild(aff); m.appendChild(moins);
+      boite.appendChild(m);
+      return aff;
+    }
+    COULEURS.forEach(function (c, i) {
+      afficheurs.push(creerMolette('c-' + c, 'Molette ' + c, function (sens) {
+        if (resolu) return;
+        etat.roues[i] = (etat.roues[i] + sens + 10) % 10;
+        son.touche(); majMolettes(); sauver();
+      }));
+    });
+    affMois = creerMolette('mois', 'Molette du mois', function (sens) {
+      if (resolu) return;
+      etat.mois = (etat.mois + sens + 12) % 12;
+      son.touche(); majMolettes(); sauver();
+    });
+    function majMolettes() {
+      afficheurs.forEach(function (a, i) { a.textContent = etat.roues[i]; });
+      affMois.textContent = MOIS[etat.mois];
+    }
+    function majObjets() {
+      groupes.forEach(function (g) { g.classList.toggle('trouve', etat.e3trouves.indexOf(g.getAttribute('data-objet')) !== -1); });
+      compteur.textContent = etat.e3trouves.length + '/4 trouvés';
+    }
+    groupes.forEach(function (g) {
+      cliquable(g, function () {
+        var id = g.getAttribute('data-objet'), o = OBJETS[id];
+        if (o.chiffre) {
+          // Le chiffre s'illumine et compte parmi les trouvés.
+          if (etat.e3trouves.indexOf(id) === -1) { etat.e3trouves.push(id); sauver(); }
+          son.trouve();
+          majObjets();
+          message(msg, etat.e3trouves.length === 4 ? o.texte + ' 4 sur 4 : chacun sur la molette de sa couleur.' : o.texte, 'ok');
+        } else {
+          g.classList.add('lu');
+          son.clic();
+          message(msg, o.texte);
+        }
+      });
+    });
+    $('#e3-verrou').addEventListener('click', function () {
+      if (resolu || modaleOuverte) return;
+      var anneeOk = etat.roues.every(function (v, i) { return v === ANNEE[i]; });
+      var moisOk = MOIS_VALIDES.indexOf(etat.mois) !== -1;
+      if (anneeOk && moisOk) {
+        resolu = true;
+        majIndice();
+        son.ok();
+        message(msg, 'Destination acceptée.', 'ok');
+        ouvrirModale({
+          titre: 'CAP VERROUILLÉ', couleur: 'vert',
+          lignes: [MOIS[etat.mois] + ' 2027. La Chronomobile connaît le chemin.', 'Reste à choisir ta séance. Et qui s\'assoit à côté de toi.'],
+          boutons: [{ texte: 'Choisir la séance', action: function () { aller('equipage'); } }]
+        });
+        return;
+      }
+      son.erreur();
+      var texte;
+      if (anneeOk) texte = 'L\'année est bonne. Mais ce mois-là, il n\'y a rien à l\'affiche.';
+      else if (moisOk) texte = 'Le mois est bon. Pas l\'année : chaque chiffre va sur la molette de sa couleur.';
+      else texte = 'Ni la bonne année, ni le bon mois. Fouille encore le cockpit.';
+      message(msg, texte, 'non');
+      erreur();
+    });
+
+    return {
+      entrer: function () {
+        resolu = false;
+        groupes.forEach(function (g) { g.classList.remove('lu'); });
+        majMolettes(); majObjets();
+        message(msg, 'Touche ce qui t\'intrigue. Règle les molettes avec + et −.');
+      },
+      enigme: {
+        resolue: function () { return resolu; },
+        indices: function () {
+          return [
+            '4 chiffres se cachent dans le cockpit. Chacun a la couleur de sa molette. Le calendrier et la carte postale parlent du mois.',
+            'Le cadran de jauge bleu est un 0. Le 2 orange est dans la grille, derrière le pare-brise. Le mois : juste après la rentrée.'
+          ];
+        },
+        solution: function () { return { lignes: ['Année : 2, 0, 2, 7, chacun sur la molette de sa couleur.', 'Mois : SEP (OCT marche aussi).'] }; },
+        passer: function () { aller('equipage'); }
+      }
+    };
+  })();
+  ECRANS.e3 = e3;
+
+  /* ==========================================================
+     4. LA SÉANCE ET L'ÉQUIPAGE
+     2 séances différentes (choix 1 et plan B) + un prénom.
+     ========================================================== */
+  var equipage = (function () {
+    var champ = $('#eq-nom'), msg = $('#eq-msg'), btnValider = $('#eq-valider');
+    var boutons = [];
+
+    // Les séances, regroupées par semaine (du lundi au dimanche).
+    var conteneur = $('#eq-semaines'), groupes = [], parLundi = {};
+    SEANCES.forEach(function (s) {
+      if (!parLundi[s.lundi]) { parLundi[s.lundi] = []; groupes.push(parLundi[s.lundi]); }
+      parLundi[s.lundi].push(s);
+    });
+    groupes.forEach(function (liste, i) {
+      var a = liste[0], b = liste[liste.length - 1], periode;
+      if (a.mois === b.mois && a.jour === b.jour) periode = 'le ' + numeroJour(a) + ' ' + MOIS_COURTS[a.mois - 1];
+      else if (a.mois === b.mois) periode = 'du ' + numeroJour(a) + ' au ' + numeroJour(b) + ' ' + MOIS_COURTS[b.mois - 1];
+      else periode = 'du ' + numeroJour(a) + ' ' + MOIS_COURTS[a.mois - 1] + ' au ' + numeroJour(b) + ' ' + MOIS_COURTS[b.mois - 1];
+      var bloc = creer('div', 'semaine');
+      bloc.appendChild(creer('h3', '', 'Semaine ' + (i + 1) + ' · ' + periode));
+      var grille = creer('div', 'seances');
+      liste.forEach(function (s) {
+        var btn = creer('button', 'seance', formatSeance(s.brut));
+        btn.type = 'button';
+        btn.appendChild(creer('span', 'pastille', ''));
+        btn.addEventListener('click', function () { choisir(s.brut); });
+        grille.appendChild(btn);
+        boutons.push({ brut: s.brut, bouton: btn });
+      });
+      bloc.appendChild(grille);
+      conteneur.appendChild(bloc);
+    });
+
+    // Repère « d'autres séances plus bas », tant que la liste n'est pas déroulée jusqu'au bout.
+    var liste = $('#eq-liste'), suite = $('#eq-suite');
+    function majSuite() { suite.classList.toggle('cache', liste.scrollTop + liste.clientHeight >= liste.scrollHeight - 16); }
+    liste.addEventListener('scroll', majSuite, { passive: true });
+    window.addEventListener('resize', majSuite);
+
+    function choisir(brut) {
+      // Un appui sur une séance sélectionnée la retire.
+      if (etat.choix1 === brut) etat.choix1 = '';
+      else if (etat.planB === brut) etat.planB = '';
+      else if (!etat.choix1) etat.choix1 = brut;        // premier appui : choix 1
+      else if (!etat.planB) etat.planB = brut;          // deuxième appui : plan B
+      else {
+        son.erreur();
+        message(msg, 'Deux séances déjà choisies. Touche l\'une d\'elles pour la retirer.', 'non');
+        return;
+      }
+      son.touche();
+      message(msg, '');
+      maj();
+      sauver();
+    }
+    function maj() {
+      boutons.forEach(function (j) {
+        var un = j.brut === etat.choix1, b = j.brut === etat.planB;
+        j.bouton.classList.toggle('choix1', un);
+        j.bouton.classList.toggle('planb', b);
+        j.bouton.setAttribute('aria-pressed', un || b ? 'true' : 'false');
+        $('.pastille', j.bouton).textContent = un ? '1' : b ? 'B' : '';
+      });
+      $('#eq-choix1').textContent = etat.choix1 ? formatSeance(etat.choix1) : 'à choisir';
+      $('#eq-planb').textContent = etat.planB ? formatSeance(etat.planB) : 'à choisir';
+      // Actif seulement avec 2 séances différentes et un prénom.
+      btnValider.disabled = !equipageComplet();
+    }
+    champ.addEventListener('input', function () {
+      etat.copilote = nettoyerPrenom(champ.value);
+      maj();
+      sauver();
+    });
+    champ.addEventListener('blur', function () {
+      champ.value = etat.copilote;   // espaces superflus retirés
+      window.scrollTo(0, 0);
+    });
+    function valider() {
+      etat.copilote = nettoyerPrenom(champ.value);
+      maj();
+      if (!equipageComplet() || modaleOuverte) return;
+      champ.blur();
+      sauver();
+      son.ok();
+      var nom = etat.copilote, bas = nom.toLowerCase(), ligne;
+      if (bas === DESTINATAIRE.toLowerCase()) ligne = nom + ' ? Fayotte. Mais c\'est noté.';
+      else if (bas === PILOTE.toLowerCase()) ligne = 'Toi-même ? Deux ' + nom + ' dans une voiture… Audacieux. C\'est noté.';
+      else ligne = nom + ' ? Très bon choix. À condition de partager le pop-corn.';
+      ouvrirModale({
+        titre: 'ÉQUIPAGE AU COMPLET', couleur: 'vert',
+        lignes: [ligne, 'Séance : ' + formatSeance(etat.choix1) + '. Plan B : ' + formatSeance(etat.planB) + '.', 'Attachez vos ceintures. Il reste à décoller.'],
+        boutons: [
+          { texte: 'Décoller', action: function () { aller('decollage'); } },
+          { texte: 'Je change quelque chose', couleur: 'orange' }
+        ]
+      });
+    }
+    btnValider.addEventListener('click', valider);
+    $('#eq-form').addEventListener('submit', function (ev) { ev.preventDefault(); champ.blur(); valider(); });
+
+    // Clavier de l'iPhone : on réduit la page à la zone visible pour garder le champ sous les yeux.
+    if (window.visualViewport) {
+      var vv = window.visualViewport, app = $('#app');
+      var ajuster = function () {
+        var clavierOuvert = document.activeElement === champ && window.innerHeight - vv.height > 120;
+        app.style.height = clavierOuvert ? Math.round(vv.height) + 'px' : '';
+        if (clavierOuvert) window.scrollTo(0, 0);
+      };
+      vv.addEventListener('resize', ajuster);
+      champ.addEventListener('blur', function () { app.style.height = ''; });
+    }
+
+    return {
+      entrer: function () {
+        champ.value = etat.copilote;
+        message(msg, '');
+        maj();
+        liste.scrollTop = 0;
+        majSuite();
+      },
+      sortir: function () { champ.blur(); }
+    };
+  })();
+  ECRANS.equipage = equipage;
+
+  /* ==========================================================
+     5. LE DÉCOLLAGE (énigme 4)
+     L'aiguille va et vient. 3 appuis d'affilée dans la zone verte
+     (20 % de la jauge). Un raté remet le compteur à 0.
+     ========================================================== */
+  var decollage = (function () {
+    var DUREES = [1500, 1320, 1160];   // ms pour traverser la jauge : un peu plus vite à chaque réussite
+    var LARGEUR = 0.20;                // zone verte : 20 % de la largeur
+    var MARGE = 0.015;                 // tolérance de chaque côté
+    var ecran = $('#ecran-decollage'), piste = $('#dec-piste'), zone = $('#dec-zone'), aiguille = $('#dec-aiguille');
+    var points = $$('#dec-points span'), msg = $('#dec-msg'), bouton = $('#dec-lancer');
+    var reussites = 0, t0 = 0, gele = false, posGel = 0, enMarche = false, fini = false, auto = false;
+    var zoneGauche = 0.4;
+
+    function position(t) {
+      var ph = ((t - t0) / DUREES[Math.min(reussites, 2)]) % 2;
+      if (ph < 0) ph += 2;
+      return ph < 1 ? ph : 2 - ph;
+    }
+    function placerZone() {
+      var ancien = zoneGauche;
+      do { zoneGauche = 0.14 + Math.random() * (0.72 - LARGEUR); }
+      while (Math.abs(zoneGauche - ancien) < 0.12);
+      zone.style.left = (zoneGauche * 100) + '%';
+      zone.style.width = (LARGEUR * 100) + '%';
+      zone.classList.remove('touche');
+    }
+    function dessiner() {
+      if (!enMarche) return;
+      var p = gele ? posGel : position(performance.now());
+      aiguille.style.transform = 'translateX(' + (p * piste.clientWidth).toFixed(1) + 'px)';
+      // Pilote automatique (solution) : il lance au milieu du vert.
+      if (auto && !gele && !fini && !modaleOuverte && Math.abs(p - (zoneGauche + LARGEUR / 2)) < LARGEUR * 0.2) lancer();
+      requestAnimationFrame(dessiner);
+    }
+    function majPoints() {
+      points.forEach(function (pt, i) { pt.classList.toggle('fait', i < reussites); });
+      ecran.classList.toggle('p1', reussites === 1);
+      ecran.classList.toggle('p2', reussites === 2);
+      ecran.classList.toggle('p3', reussites >= 3);
+    }
+    function lancer() {
+      if (!enMarche || fini || gele || modaleOuverte) return;
+      var maintenant = performance.now(), p = position(maintenant);
+      posGel = p; gele = true;
+      bouton.classList.add('appuye');
+      setTimeout(function () { bouton.classList.remove('appuye'); }, 150);
+      if (p >= zoneGauche - MARGE && p <= zoneGauche + LARGEUR + MARGE) {
+        reussites++;
+        zone.classList.add('touche');
+        majPoints();
+        if (reussites >= 3) { reussir(); return; }
+        son.trouve();
+        message(msg, reussites === 1 ? 'Poussée 1 sur 3 ! Ça chauffe.' : 'Poussée 2 sur 3 ! Encore une, un peu plus vite.', 'ok');
+        setTimeout(function () { placerZone(); t0 = performance.now(); gele = false; }, 600);
+      } else {
+        // Raté : pénalité, et le compteur repart de 0.
+        var perdu = reussites;
+        reussites = 0;
+        majPoints();
+        son.erreur();
+        message(msg, perdu ? 'Raté ! Le moteur cale. On repart de zéro.' : auHasard([
+          'Raté ! L\'aiguille n\'était pas dans le vert.',
+          'À côté. La Chronomobile tousse.',
+          'Presque. ' + etat.copilote + ' retient son souffle.'
+        ]), 'non');
+        erreur();
+        // L'aiguille repart d'où elle s'est arrêtée.
+        setTimeout(function () { t0 += performance.now() - maintenant; gele = false; }, 450);
+      }
+    }
+    function reussir() {
+      fini = true;
+      chrono.actif = false;   // le temps de mission s'arrête ici
+      bouton.disabled = true;
+      majIndice();
+      son.ok();
+      message(msg, 'Poussée 3 sur 3 ! Accroche-toi !', 'ok');
+      sauver();
+      setTimeout(function () { if (etat.ecran === 'decollage') aller('revelation'); }, 600);
+    }
+    appui(bouton, lancer);
+    document.addEventListener('keydown', function (ev) {
+      if (etat.ecran !== 'decollage' || modaleOuverte || ev.repeat) return;
+      if (ev.key === ' ' && document.activeElement !== bouton) { ev.preventDefault(); lancer(); }
+    });
+
+    return {
+      entrer: function () {
+        reussites = 0; gele = false; fini = false; auto = false;
+        bouton.disabled = false;
+        zoneGauche = 0.4;
+        majPoints();
+        placerZone();
+        message(msg, '');
+        t0 = performance.now();
+        if (!enMarche) { enMarche = true; requestAnimationFrame(dessiner); }
+      },
+      sortir: function () { enMarche = false; },
+      enigme: {
+        resolue: function () { return fini; },
+        indices: function () {
+          return [
+            'Regarde l\'aiguille faire un aller-retour avant d\'appuyer. Elle est régulière.',
+            'Appuie quand l\'aiguille touche le bord du vert. Le temps que ton pouce réagisse, elle sera au milieu.'
+          ];
+        },
+        solution: function () {
+          return {
+            lignes: ['La solution : le pilote automatique.', 'La Chronomobile lance toute seule. On dira que c\'était toi.'],
+            bouton: 'Enclencher',
+            action: function () { auto = true; message(msg, 'Pilote automatique enclenché. Lève les mains.'); }
+          };
+        },
+        passer: function () { chrono.actif = false; aller('revelation'); }
+      }
+    };
+  })();
+  ECRANS.decollage = decollage;
+
+  /* ==========================================================
+     6. LA RÉVÉLATION : animation, carte, envoi, rejouer
+     ========================================================== */
+  var revelation = (function () {
+    var sceneAnim = $('#rev-anim'), sceneCarte = $('#rev-carte'), statut = $('#rev-statut');
+    var btnEnvoyer = $('#rev-envoyer'), btnRejouer = $('#rev-rejouer'), note = $('#rev-note'), boiteTest = $('#rev-test');
+    var envoiEnCours = false, jeton = 0;
+    var TENTATIVES = 3, PAUSE_MS = 2000, DELAI_MAX_MS = 12000;
+
+    function recapCourant() {
+      return { seance: etat.choix1, planB: etat.planB, copilote: etat.copilote, temps: formatTemps(chrono.ms), envoyeLe: '' };
+    }
+    function dateEtHeure() {
+      var d = new Date();
+      return deux(d.getDate()) + '/' + deux(d.getMonth() + 1) + '/' + d.getFullYear() + ' à ' + deux(d.getHours()) + 'h' + deux(d.getMinutes());
+    }
+    function construireMessage(r) {
+      return [
+        'Séance choisie : ' + formatSeance(r.seance) + ' (' + r.seance + ')',
+        'Plan B : ' + formatSeance(r.planB) + ' (' + r.planB + ')',
+        'Copilote : ' + r.copilote,
+        'Temps de mission : ' + r.temps,
+        'Envoyé le : ' + r.envoyeLe
+      ].join('\n');
+    }
+    function poserStatut(texte, genre) {
+      statut.textContent = texte;
+      statut.className = 'statut led' + (genre ? ' ' + genre : '');
+    }
+
+    // Affiche la carte selon la situation : à envoyer, envoyée, échec, ou partie « pour le plaisir ».
+    function majCarte() {
+      var recu = etat.envoye && !etat.plaisir;
+      var r = recu ? etat.recap : recapCourant();
+      $('#rev-seance').textContent = formatSeance(r.seance);
+      $('#rev-planb').textContent = formatSeance(r.planB);
+      $('#rev-copilote').textContent = r.copilote;   // prénom saisi : textContent
+      $('#rev-temps').textContent = r.temps;
+      elChrono.textContent = r.temps;
+      // Après un envoi réussi, le bouton d'envoi n'existe plus.
+      btnEnvoyer.hidden = etat.envoye;
+      btnEnvoyer.disabled = false;
+      btnRejouer.hidden = false;
+      btnRejouer.disabled = false;
+      btnRejouer.className = etat.envoye ? 'btn c-orange' : 'btn c-orange petit';
+      btnRejouer.textContent = recu ? 'Rejouer pour le plaisir' : 'Rejouer';
+      btnEnvoyer.textContent = etat.echec ? 'Réessayer l\'envoi' : 'Envoyer définitivement à ' + DESTINATAIRE;
+      boiteTest.hidden = true;
+      if (recu) {
+        poserStatut('Message reçu par ' + DESTINATAIRE, 'ok');
+        note.textContent = 'Envoyé le ' + r.envoyeLe + '. ' + DESTINATAIRE + ' s\'occupe des places. Toi, tu gardes ta soirée.';
+        if (TEST) { boiteTest.hidden = false; boiteTest.textContent = 'MODE TEST, message qui serait envoyé :\n\nObjet : ' + OBJET_MAIL + '\n' + construireMessage(r); }
+      } else if (etat.envoye) {
+        poserStatut('Partie pour le plaisir', '');
+        note.textContent = DESTINATAIRE + ' a déjà reçu ton vrai choix : ' + formatSeance(etat.recap.seance) + '. Cette partie ne change rien.';
+      } else if (etat.echec) {
+        poserStatut('Envoie une capture d\'écran à ' + DESTINATAIRE, 'non');
+        note.textContent = 'La transmission n\'est pas passée. Fais une capture de cet écran et envoie-la-lui. Tu peux aussi réessayer.';
+      } else {
+        poserStatut('Prête à transmettre ?', '');
+        note.textContent = 'Relis bien. Une fois envoyé, c\'est ton choix final.';
+      }
+    }
+    function montrerCarte() {
+      sceneAnim.hidden = true;
+      sceneCarte.hidden = false;
+      $('.scene-contenu', sceneCarte).scrollTop = 0;
+      majCarte();
+    }
+
+    // 3 secondes : la Chronomobile accélère, traînées, éclair, flash. Puis la carte.
+    function jouerAnimation() {
+      var j = ++jeton;
+      sceneCarte.hidden = true;
+      sceneAnim.hidden = false;
+      sceneAnim.classList.remove('go');
+      btnEnvoyer.hidden = true;
+      btnRejouer.hidden = true;
+      poserStatut('Accélération…', '');
+      var fin = function () {
+        if (j !== jeton || etat.ecran !== 'revelation') return;
+        etat.fini = true;
+        montrerCarte();
+        son.victoire();
+        sauver();
+      };
+      if (MOUVEMENT_REDUIT) { setTimeout(fin, 400); return; }
+      void sceneAnim.offsetWidth;
+      sceneAnim.classList.add('go');
+      son.depart();
+      setTimeout(function () {
+        if (j !== jeton || etat.ecran !== 'revelation') return;
+        var f = $('#flash');
+        f.classList.remove('on');
+        void f.offsetWidth;
+        f.classList.add('on');
+      }, 2300);
+      setTimeout(fin, 2800);   // sous le flash, qui se dissipe vers 3 s
+    }
+
+    function confettis() {
+      if (MOUVEMENT_REDUIT) return;
+      var boite = $('#confettis'), couleurs = ['#FF6A1A', '#29B6FF', '#FFD23F', '#8BE04E', '#F4EBD0'];
+      vider(boite);
+      for (var i = 0; i < 36; i++) {
+        var c = creer('span');
+        c.style.left = (Math.random() * 100).toFixed(1) + '%';
+        c.style.background = couleurs[i % couleurs.length];
+        c.style.animationDelay = (Math.random() * 0.7).toFixed(2) + 's';
+        c.style.animationDuration = (1.7 + Math.random() * 0.9).toFixed(2) + 's';
+        boite.appendChild(c);
+      }
+      boite.hidden = false;
+      setTimeout(function () { boite.hidden = true; vider(boite); }, 3600);
+    }
+
+    function reussite(r) {
+      envoiEnCours = false;
+      etat.envoye = true;    // définitif : plus aucun envoi possible
+      etat.recap = r;
+      etat.echec = false;
+      etat.plaisir = false;
+      sauver();
+      majCarte();
+      son.victoire();
+      confettis();
+    }
+    function echec() {
+      envoiEnCours = false;
+      etat.echec = true;
+      sauver();
+      majCarte();
+      son.erreur();
+    }
+    // Un essai. En cas d'échec : 2 nouvelles tentatives, espacées de 2 secondes.
+    function tenter(r, n) {
+      poserStatut('Transmission en cours…' + (n > 1 ? ' (essai ' + n + '/' + TENTATIVES + ')' : ''), '');
+      var ctrl = window.AbortController ? new AbortController() : null;
+      var minuterie = setTimeout(function () { if (ctrl) ctrl.abort(); }, DELAI_MAX_MS);
+      fetch(URL_ENVOI, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          access_key: CONFIG.WEB3FORMS_KEY,
+          subject: OBJET_MAIL,
+          from_name: 'Mission 2027',
+          message: construireMessage(r)
+        }),
+        signal: ctrl ? ctrl.signal : undefined
+      }).then(function (rep) {
+        return rep.json().then(function (json) {
+          // Web3Forms répond { success: true, ... } quand le message est parti.
+          if (!rep.ok || !json || json.success !== true) throw new Error('refus');
+        });
+      }).then(function () {
+        clearTimeout(minuterie);
+        reussite(r);
+      }).catch(function () {
+        clearTimeout(minuterie);
+        if (n < TENTATIVES) setTimeout(function () { tenter(r, n + 1); }, PAUSE_MS);
+        else echec();
+      });
+    }
+    function envoyer() {
+      // Aucun second envoi possible après un envoi réussi.
+      if (envoiEnCours || etat.envoye || !equipageComplet()) return;
+      envoiEnCours = true;
+      btnEnvoyer.disabled = true;
+      btnRejouer.disabled = true;
+      var r = recapCourant();
+      r.envoyeLe = dateEtHeure();
+      if (TEST) {
+        // Mode test : aucun appel réseau, l'envoi est simulé.
+        poserStatut('Transmission en cours…', '');
+        setTimeout(function () { reussite(r); }, 900);
+        return;
+      }
+      tenter(r, 1);
+    }
+    btnEnvoyer.addEventListener('click', function () {
+      if (envoiEnCours || etat.envoye) return;
+      son.clic();
+      // L'envoi ne part qu'après cette confirmation.
+      ouvrirModale({
+        titre: 'ENVOI DÉFINITIF', couleur: 'vert',
+        lignes: ['Tu es sûre ? C\'est ton choix final.'],
+        boutons: [
+          { texte: 'Oui, envoyer', action: envoyer },
+          { texte: 'Non, attends', couleur: 'orange' }
+        ]
+      });
+    });
+    // « Rejouer » remet le jeu à zéro et n'envoie jamais rien.
+    btnRejouer.addEventListener('click', function () {
+      if (envoiEnCours) return;
+      son.clic();
+      if (etat.envoye) etat.plaisir = true;
+      remettreAZero();
+      aller('accueil');
+    });
+
+    return {
+      entrer: function () {
+        chrono.actif = false;
+        envoiEnCours = false;
+        if ((etat.envoye && !etat.plaisir) || etat.fini) montrerCarte();
+        else jouerAnimation();
+      },
+      sortir: function () { jeton++; sceneAnim.classList.remove('go'); }
+    };
+  })();
+  ECRANS.revelation = revelation;
+
+  /* ---------- Mode test : bouton « Passer l'énigme » ---------- */
+  $('#bande-test').hidden = !TEST;
+  // Le bandeau de test prend de la hauteur : la mise en page compacte s'active plus tôt.
+  if (TEST) $('#css-court').media = '(max-height: 715px)';
+  $('#btn-passer').addEventListener('click', function () {
+    var ec = ECRANS[etat.ecran];
+    if (ec && ec.enigme) ec.enigme.passer();
+  });
+
+  /* ---------- Démarrage ---------- */
+  poserDecors();
+  lireSauvegarde();
+  chrono.ms = etat.ms;
+  majBoutonSon();
+
+  (function demarrer() {
+    var ecran = ECRANS[etat.ecran] ? etat.ecran : 'accueil';
+    if (etat.envoye) {
+      // Après un envoi réussi, chaque visite ouvre directement le récapitulatif.
+      etat.plaisir = false;
+      ecran = 'revelation';
+    } else if ((ecran === 'decollage' || ecran === 'revelation') && !equipageComplet()) {
+      // Pas de décollage ni de révélation sans 2 séances et un prénom.
+      ecran = 'equipage';
+    }
+    aller(ecran);
+  })();
+})();
+</script>
+</body>
+</html>
